@@ -5,7 +5,7 @@ import (
 	"syscall"
 	"testing"
 
-	iorparquet "ior/internal/parquet"
+	iorparquet "git.buetow.org/ior/internal/parquet"
 )
 
 func TestCloseBasic(t *testing.T) {

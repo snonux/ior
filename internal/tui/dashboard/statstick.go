@@ -5,7 +5,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/tui/messages"
 )
 
 // Building the stats snapshot is not free: with stale latency reservoirs

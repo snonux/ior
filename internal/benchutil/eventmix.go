@@ -5,7 +5,7 @@ import (
 	"math/rand"
 	"syscall"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 const (

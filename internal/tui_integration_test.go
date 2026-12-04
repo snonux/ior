@@ -46,12 +46,12 @@ import (
 	teatest "github.com/charmbracelet/x/exp/teatest/v2"
 	"github.com/charmbracelet/x/vt"
 
-	"ior/internal/flags"
-	"ior/internal/probemanager"
-	"ior/internal/runtime"
-	"ior/internal/streamrow"
-	"ior/internal/tui"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/streamrow"
+	"git.buetow.org/ior/internal/tui"
+	"git.buetow.org/ior/internal/types"
 )
 
 const (

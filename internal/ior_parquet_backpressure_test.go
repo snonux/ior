@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/flags"
-	"ior/internal/parquet"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/parquet"
 )
 
 // TestHeadlessRecorderConfigAppliesBackpressure pins the headless

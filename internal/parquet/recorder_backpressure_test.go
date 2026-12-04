@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/parkwait"
+	"git.buetow.org/ior/internal/parkwait"
 )
 
 // gateWriter blocks every WriteRows until release is closed, then counts the

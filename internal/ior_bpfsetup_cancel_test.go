@@ -6,8 +6,8 @@ import (
 	"sync"
 	"testing"
 
-	"ior/internal/probemanager"
-	"ior/internal/runtime"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/runtime"
 )
 
 // recordingAttacher hands out one fresh link per AttachTracepoint call and

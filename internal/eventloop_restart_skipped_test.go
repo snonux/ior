@@ -7,10 +7,10 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/globalfilter"
-	"ior/internal/probemanager"
-	"ior/internal/tracepoints"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/tracepoints"
+	"git.buetow.org/ior/internal/types"
 
 	bpf "github.com/aquasecurity/libbpfgo"
 )

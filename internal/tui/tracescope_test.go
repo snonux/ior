@@ -3,7 +3,7 @@ package tui
 import (
 	"testing"
 
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 // TestKernelScopeCovers pins which filter changes a running session can take

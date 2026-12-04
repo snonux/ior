@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/common"
 )
 
 // statusMessageCases are the stream's error and search messages (task iz2):

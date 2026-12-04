@@ -11,7 +11,7 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	common "ior/internal/tui/common"
+	common "git.buetow.org/ior/internal/tui/common"
 )
 
 // repeatSignalWindow is how long after the first termination signal further

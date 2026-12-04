@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter"
 
 	tea "charm.land/bubbletea/v2"
 )

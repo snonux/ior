@@ -1,6 +1,6 @@
 package event
 
-import "ior/internal/types"
+import "git.buetow.org/ior/internal/types"
 
 // --- compile-time interface satisfaction assertions ---
 //

@@ -4,8 +4,8 @@ import (
 	"path/filepath"
 	"strings"
 
-	"ior/internal/statsengine"
-	common "ior/internal/tui/common"
+	"git.buetow.org/ior/internal/statsengine"
+	common "git.buetow.org/ior/internal/tui/common"
 )
 
 // rootPathLabelFromFSPath turns a traced directory path into the "root/..."

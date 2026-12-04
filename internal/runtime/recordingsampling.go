@@ -1,8 +1,8 @@
 package runtime
 
 import (
-	"ior/internal/parquet"
-	"ior/internal/sampling"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/sampling"
 )
 
 // RecordingSampling is what a trace session tells the TUI about sampling, so

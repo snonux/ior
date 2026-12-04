@@ -4,8 +4,8 @@ import (
 	"math"
 	"testing"
 
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // The restarts count of a folded row (task 203). A row the loop folded from

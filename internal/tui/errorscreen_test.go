@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/flags"
-	"ior/internal/globalfilter"
-	"ior/internal/runtime"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/runtime"
 
 	tea "charm.land/bubbletea/v2"
 )

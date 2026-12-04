@@ -3,8 +3,8 @@ package statsengine
 import (
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // newNoReturnPair builds a noreturn row the way the event loop emits it

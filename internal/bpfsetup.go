@@ -9,7 +9,7 @@ import (
 	"strconv"
 	"strings"
 
-	"ior/internal/flags"
+	"git.buetow.org/ior/internal/flags"
 
 	bpf "github.com/aquasecurity/libbpfgo"
 )

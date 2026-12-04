@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/sampling"
+	"git.buetow.org/ior/internal/sampling"
 
 	parquetgo "github.com/parquet-go/parquet-go"
 )

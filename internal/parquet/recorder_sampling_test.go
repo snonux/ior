@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/sampling"
+	"git.buetow.org/ior/internal/sampling"
 )
 
 // tuiSampled is a TUI trace's sampled syscalls: a 1-in-10 read and the

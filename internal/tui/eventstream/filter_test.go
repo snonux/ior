@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/globalfilter/presenter"
+	"git.buetow.org/ior/internal/globalfilter/presenter"
 )
 
 func sampleEvent() StreamEvent {

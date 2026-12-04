@@ -5,9 +5,9 @@ import (
 	"slices"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Task v13, review follow-up: what an exec exit without an enter may adopt,

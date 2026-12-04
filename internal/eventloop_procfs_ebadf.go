@@ -3,8 +3,8 @@ package internal
 import (
 	"syscall"
 
-	"ior/internal/event"
-	"ior/internal/file"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
 )
 
 // Procfs hygiene for fd-syscall exits that answered EBADF (task ir2).

@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 // filterRowsFixture returns rows of two families, some of them errors.

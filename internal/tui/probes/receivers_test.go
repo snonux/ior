@@ -3,7 +3,7 @@ package probes
 import (
 	"testing"
 
-	"ior/internal/probemanager"
+	"git.buetow.org/ior/internal/probemanager"
 )
 
 // TestValueFlowMutatorsReturnUpdatedCopy pins the probes modal's value-flow

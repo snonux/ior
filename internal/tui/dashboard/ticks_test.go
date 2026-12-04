@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	common "ior/internal/tui/common"
+	common "git.buetow.org/ior/internal/tui/common"
 
 	tea "charm.land/bubbletea/v2"
 )

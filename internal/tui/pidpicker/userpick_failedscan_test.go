@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/tui/messages"
 )
 
 // Tasks fz2 and hz2: a failed scan only says the list is empty, it does not

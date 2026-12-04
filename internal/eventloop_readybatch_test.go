@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Task 5s2: after one record arrives through the select, the loop drains the

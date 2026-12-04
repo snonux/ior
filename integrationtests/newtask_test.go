@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	iorparquet "ior/internal/parquet"
+	iorparquet "git.buetow.org/ior/internal/parquet"
 )
 
 const (

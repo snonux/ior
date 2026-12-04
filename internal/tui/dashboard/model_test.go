@@ -9,11 +9,11 @@ import (
 	"testing"
 	"time"
 
-	coreflamegraph "ior/internal/flamegraph"
-	"ior/internal/statsengine"
-	common "ior/internal/tui/common"
-	"ior/internal/tui/eventstream"
-	"ior/internal/tui/messages"
+	coreflamegraph "git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/statsengine"
+	common "git.buetow.org/ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/eventstream"
+	"git.buetow.org/ior/internal/tui/messages"
 
 	tea "charm.land/bubbletea/v2"
 )

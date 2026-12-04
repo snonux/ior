@@ -5,7 +5,7 @@ import (
 	"syscall"
 	"testing"
 
-	iorparquet "ior/internal/parquet"
+	iorparquet "git.buetow.org/ior/internal/parquet"
 )
 
 var iouringTraceArgs = []string{"-trace-syscalls", "io_uring_setup,io_uring_enter,io_uring_register,close"}

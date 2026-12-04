@@ -3,8 +3,8 @@ package internal
 import (
 	"fmt"
 
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Lost halves (task c23).

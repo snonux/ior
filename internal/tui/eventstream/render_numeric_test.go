@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/common"
 )
 
 // Task b23: a number that does not fit its column was cut like a path, both

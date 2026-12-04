@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	"ior/internal/parquet"
+	"git.buetow.org/ior/internal/parquet"
 )
 
 // RecorderWarningText turns one recorder.Record result into the stream

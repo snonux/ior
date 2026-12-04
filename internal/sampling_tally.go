@@ -5,10 +5,10 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"ior/internal/flags"
-	"ior/internal/sampling"
-	"ior/internal/statsengine"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/sampling"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/types"
 )
 
 // rawModeSamplingRates returns the effective sampling rate of every syscall a

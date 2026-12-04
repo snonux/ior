@@ -6,7 +6,7 @@ import (
 	"slices"
 	"strings"
 
-	"ior/internal/collapse"
+	"git.buetow.org/ior/internal/collapse"
 )
 
 // CollapsedOptions controls how an .ior.zst recording is derived into

@@ -7,11 +7,11 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/flags"
-	"ior/internal/globalfilter"
-	"ior/internal/parkwait"
-	"ior/internal/statsengine"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/parkwait"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/types"
 )
 
 // pendingAggregateSource models the kernel aggregate map: counts accumulate

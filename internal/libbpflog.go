@@ -9,7 +9,7 @@ import (
 
 	bpf "github.com/aquasecurity/libbpfgo"
 
-	"ior/internal/flags"
+	"git.buetow.org/ior/internal/flags"
 )
 
 // libbpfDebugEnv re-enables the libbpf INFO and DEBUG output that ior drops by

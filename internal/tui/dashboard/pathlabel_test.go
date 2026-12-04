@@ -3,7 +3,7 @@ package dashboard
 import (
 	"testing"
 
-	"ior/internal/statsengine"
+	"git.buetow.org/ior/internal/statsengine"
 )
 
 func TestRootPathLabelFromFSPath(t *testing.T) {

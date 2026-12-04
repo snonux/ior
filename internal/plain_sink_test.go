@@ -10,12 +10,12 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/flags"
-	"ior/internal/probemanager"
-	"ior/internal/textsafe"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/textsafe"
+	"git.buetow.org/ior/internal/types"
 )
 
 // recordingWriter is a goroutine-safe io.Writer that remembers every Write,

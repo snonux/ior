@@ -1,6 +1,6 @@
 package internal
 
-import "ior/internal/types"
+import "git.buetow.org/ior/internal/types"
 
 // handleTaskRenameEvent applies a rename a task performed on itself (or that a
 // sibling thread performed on it) to the comm cache, as reported by the kernel's

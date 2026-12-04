@@ -15,8 +15,8 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/sampling"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/sampling"
+	"git.buetow.org/ior/internal/types"
 )
 
 // stockEncodeRecords is encodeRecords as it was before the records message

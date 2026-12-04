@@ -5,8 +5,8 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/file"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Task a23: an fcntl or ioctl FIOCLEX/FIONCLEX on a descriptor known only to

@@ -5,8 +5,8 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // noReturnEnters lists the sys_enter trace IDs of the three noreturn

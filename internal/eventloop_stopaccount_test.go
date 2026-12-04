@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/event"
+	"git.buetow.org/ior/internal/event"
 )
 
 // Task f23: every record the kernel produced before the stop must be in

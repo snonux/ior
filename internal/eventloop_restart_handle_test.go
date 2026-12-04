@@ -3,7 +3,7 @@ package internal
 import (
 	"testing"
 
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 // TestHandlersNameToHandleAtPassesTheHeldRow: a restarting signal handler

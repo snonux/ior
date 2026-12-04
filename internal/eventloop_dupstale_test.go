@@ -10,9 +10,9 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"ior/internal/file"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Task er2: the dup family copies its source's answer onto the new descriptor.

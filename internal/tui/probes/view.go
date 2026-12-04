@@ -3,8 +3,8 @@ package probes
 import (
 	"fmt"
 
-	"ior/internal/probemanager"
-	common "ior/internal/tui/common"
+	"git.buetow.org/ior/internal/probemanager"
+	common "git.buetow.org/ior/internal/tui/common"
 )
 
 // searchPromptWidth is the cells of the search input's "/ " prompt;

@@ -4,7 +4,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Untimed aggregate counts come from the kernel fallback for a full

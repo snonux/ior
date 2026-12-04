@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/event"
+	"git.buetow.org/ior/internal/event"
 )
 
 // Task f23, the bounds of the stop's snapshot (backlogAtStop): how long it

@@ -10,11 +10,11 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/flags"
-	"ior/internal/globalfilter"
-	"ior/internal/parquet"
-	"ior/internal/probemanager"
-	"ior/internal/sampling"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/sampling"
 )
 
 // The tests in this file drive runHeadlessParquetWith - the Parquet-specific

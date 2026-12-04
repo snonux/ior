@@ -6,7 +6,7 @@ import (
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
 
-	"ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/common"
 )
 
 // ExportModal is the stream tab's filename-entry modal for CSV export.

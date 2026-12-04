@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/statsengine"
+	"git.buetow.org/ior/internal/statsengine"
 )
 
 // Attacker-controlled comm and path values (task io2): an OSC 8 hyperlink,

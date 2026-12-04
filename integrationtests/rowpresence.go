@@ -6,9 +6,9 @@ import (
 	"os"
 	"sync"
 
-	"ior/internal/flamegraph"
-	"ior/internal/gatecmd"
-	iorparquet "ior/internal/parquet"
+	"git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/gatecmd"
+	iorparquet "git.buetow.org/ior/internal/parquet"
 )
 
 // A test that asserts the presence of specific rows fails when a row is

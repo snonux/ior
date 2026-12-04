@@ -9,9 +9,9 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/atomicfile"
-	"ior/internal/event"
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/atomicfile"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 func TestResolveEditorCommandPrefersEditor(t *testing.T) {

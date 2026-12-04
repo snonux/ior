@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/gatecmd"
+	"git.buetow.org/ior/internal/gatecmd"
 )
 
 // statsBlock is the part of ior's end-of-run statistics ParseKernelLoss

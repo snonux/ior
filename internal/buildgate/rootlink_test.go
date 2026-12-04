@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/gatecmd"
+	"git.buetow.org/ior/internal/gatecmd"
 )
 
 // rootLinkTestFile holds the tests that need root and a real BPF module: what

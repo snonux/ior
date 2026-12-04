@@ -8,7 +8,7 @@ import (
 	"testing"
 	"unsafe"
 
-	"ior/internal/generate"
+	"git.buetow.org/ior/internal/generate"
 )
 
 // TestSyscallAggregateSchemaMatchesCStruct asserts that the Go

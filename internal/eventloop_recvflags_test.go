@@ -5,9 +5,9 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"ior/internal/event"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // recv appends a recvfrom/recvmsg pair as the current BPF object emits it: an

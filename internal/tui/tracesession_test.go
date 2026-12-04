@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/globalfilter"
-	"ior/internal/parquet"
-	"ior/internal/probemanager"
-	"ior/internal/runtime"
-	"ior/internal/streamrow"
-	"ior/internal/tui/eventstream"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/streamrow"
+	"git.buetow.org/ior/internal/tui/eventstream"
+	"git.buetow.org/ior/internal/types"
 )
 
 // sessionProbeManager is a distinguishable probe manager per session.

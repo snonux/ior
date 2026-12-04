@@ -3,8 +3,8 @@ package tui
 import (
 	"strings"
 
-	"ior/internal/globalfilter"
-	"ior/internal/globalfilter/presenter"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter/presenter"
 )
 
 // maxFilterHistory is the maximum number of undo levels retained by filterStack.

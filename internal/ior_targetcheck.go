@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"strconv"
 
-	"ior/internal/flags"
+	"git.buetow.org/ior/internal/flags"
 )
 
 // procRoot is the procfs mount checkTraceTarget, targetWatch and the comm

@@ -3,7 +3,7 @@ package tracepoints
 import (
 	"testing"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 func TestSyscallFamilyLookup(t *testing.T) {

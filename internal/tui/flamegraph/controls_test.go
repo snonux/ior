@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	coreflamegraph "ior/internal/flamegraph"
+	coreflamegraph "git.buetow.org/ior/internal/flamegraph"
 )
 
 type setHeightErrorTrie struct {

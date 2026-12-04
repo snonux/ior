@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/flamegraph"
 )
 
 // -flamegraph-max-keys (task rs2): the -flamegraph recorder's cap on distinct

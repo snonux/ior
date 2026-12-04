@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/file"
-	"ior/internal/textsafe"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/textsafe"
+	"git.buetow.org/ior/internal/types"
 )
 
 // referenceCSVRow is the pre-optimisation CSVRow (fmt.Fprintf, a

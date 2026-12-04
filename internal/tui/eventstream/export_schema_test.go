@@ -10,8 +10,8 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"ior/internal/parquet"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/types"
 )
 
 // csvColumnForParquetTag maps a parquet.Record column to the stream CSV

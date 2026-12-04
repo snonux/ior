@@ -1,6 +1,6 @@
 package flags
 
-import "ior/internal/globalfilter"
+import "git.buetow.org/ior/internal/globalfilter"
 
 // BuildTraceFilter constructs a globalfilter.Filter from the CLI-level filter
 // fields stored in cfg. If a GlobalFilter is already active it is returned

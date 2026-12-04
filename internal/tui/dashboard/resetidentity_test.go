@@ -4,12 +4,12 @@ import (
 	"slices"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/statsengine"
-	"ior/internal/tui/common"
-	"ior/internal/tui/messages"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/types"
 )
 
 // These tests drive the Processes selection across the auto-reset with the

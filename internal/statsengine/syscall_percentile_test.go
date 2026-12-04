@@ -8,7 +8,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // fillReservoirs ingests samplesPerID latency samples for each of numIDs

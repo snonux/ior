@@ -1,7 +1,7 @@
 package flamegraph
 
 import (
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 	"strings"
 )
 

@@ -4,9 +4,9 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Task a23: the exit record of an open_by_handle_at says which file the call

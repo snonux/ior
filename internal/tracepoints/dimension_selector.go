@@ -5,8 +5,8 @@ import (
 	"sort"
 	"strings"
 
-	"ior/internal/csvlist"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/csvlist"
+	"git.buetow.org/ior/internal/types"
 )
 
 // DimensionSelectorConfig holds attach-time syscall-dimension selection inputs.

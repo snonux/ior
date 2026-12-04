@@ -1,7 +1,7 @@
 package export
 
 import (
-	common "ior/internal/tui/common"
+	common "git.buetow.org/ior/internal/tui/common"
 
 	"charm.land/lipgloss/v2"
 )

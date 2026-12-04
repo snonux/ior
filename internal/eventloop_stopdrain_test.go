@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/event"
+	"git.buetow.org/ior/internal/event"
 )
 
 // TestRunDrainsBacklogBufferedAtCancel is the core of task tq2: a context that

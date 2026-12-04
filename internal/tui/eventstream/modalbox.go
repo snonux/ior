@@ -3,7 +3,7 @@ package eventstream
 import (
 	"strings"
 
-	"ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/common"
 
 	"charm.land/bubbles/v2/textinput"
 	"charm.land/lipgloss/v2"

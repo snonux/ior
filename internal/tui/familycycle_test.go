@@ -3,8 +3,8 @@ package tui
 import (
 	"testing"
 
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 func TestCurrentFamilyRank(t *testing.T) {

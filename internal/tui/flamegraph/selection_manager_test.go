@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	common "ior/internal/tui/common"
+	common "git.buetow.org/ior/internal/tui/common"
 )
 
 // fakeWishClock replaces the wanted-path clock with one the test advances.

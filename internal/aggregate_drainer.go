@@ -7,9 +7,9 @@ import (
 	"sync"
 	"time"
 
-	"ior/internal/globalfilter"
-	"ior/internal/statsengine"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/types"
 )
 
 type aggregateDrainResult struct {

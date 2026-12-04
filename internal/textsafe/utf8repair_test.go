@@ -5,7 +5,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // checkRepair runs one repair function over a table case and checks the

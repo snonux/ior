@@ -12,10 +12,10 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/textsafe"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/textsafe"
+	"git.buetow.org/ior/internal/types"
 )
 
 // osc8Payload is a traced name that plants a spoofed OSC 8 hyperlink in a

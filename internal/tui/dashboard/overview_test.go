@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/statsengine"
-	common "ior/internal/tui/common"
+	"git.buetow.org/ior/internal/statsengine"
+	common "git.buetow.org/ior/internal/tui/common"
 
 	"charm.land/lipgloss/v2"
 )

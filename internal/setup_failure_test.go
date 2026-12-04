@@ -8,7 +8,7 @@ import (
 
 	bpf "github.com/aquasecurity/libbpfgo"
 
-	"ior/internal/flags"
+	"git.buetow.org/ior/internal/flags"
 )
 
 // TestExplainFailureWithoutWarningsKeepsTheError pins the negative case: a

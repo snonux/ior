@@ -9,9 +9,9 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Task gr2: a forked child starts with a copy of its creator's descriptor

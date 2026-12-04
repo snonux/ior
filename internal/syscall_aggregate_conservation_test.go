@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/statsengine"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Replays copies made in address order while the kernel is updating a slot:

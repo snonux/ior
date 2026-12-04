@@ -4,8 +4,8 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // creat and open_by_handle_at return a new descriptor like the open family,

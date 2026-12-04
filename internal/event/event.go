@@ -3,7 +3,7 @@ package event
 import (
 	"sync"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 var poolOfEventPairs = sync.Pool{

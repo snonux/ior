@@ -3,7 +3,7 @@ package tracefilter
 import (
 	"fmt"
 
-	common "ior/internal/tui/common"
+	common "git.buetow.org/ior/internal/tui/common"
 )
 
 const (

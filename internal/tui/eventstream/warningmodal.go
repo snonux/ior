@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/common"
 )
 
 // WarningModal shows the whole message of one warning row (task b23). The

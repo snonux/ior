@@ -5,8 +5,8 @@ import (
 	"strconv"
 	"strings"
 
-	"ior/internal/csvlist"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/csvlist"
+	"git.buetow.org/ior/internal/types"
 )
 
 var defaultAggregateOnlySyscalls = []string{

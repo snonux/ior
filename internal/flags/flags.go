@@ -13,14 +13,14 @@ import (
 	"strings"
 	"time"
 
-	"ior/internal/collapse"
-	appconfig "ior/internal/config"
-	"ior/internal/csvlist"
-	"ior/internal/flamegraph"
-	"ior/internal/globalfilter"
-	"ior/internal/textsafe"
-	"ior/internal/tracepoints"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/collapse"
+	appconfig "git.buetow.org/ior/internal/config"
+	"git.buetow.org/ior/internal/csvlist"
+	"git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/textsafe"
+	"git.buetow.org/ior/internal/tracepoints"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Config captures runtime configuration parsed from CLI flags.

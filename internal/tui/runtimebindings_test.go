@@ -3,8 +3,8 @@ package tui
 import (
 	"testing"
 
-	"ior/internal/globalfilter"
-	"ior/internal/runtime"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/runtime"
 )
 
 func TestSlowTraceTeardownKeepsNextSessionLiveFilterSetter(t *testing.T) {

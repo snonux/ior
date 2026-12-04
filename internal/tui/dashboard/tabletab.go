@@ -1,7 +1,7 @@
 package dashboard
 
 import (
-	common "ior/internal/tui/common"
+	common "git.buetow.org/ior/internal/tui/common"
 )
 
 // tableTabState is the state every table tab carries: the selected row and

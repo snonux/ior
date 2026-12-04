@@ -1,8 +1,8 @@
 package flamegraph
 
 import (
-	"ior/internal/event"
-	"ior/internal/sampling"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/sampling"
 )
 
 // Recorder aggregates event pairs and writes them to the legacy .ior.zst format.

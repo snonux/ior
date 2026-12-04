@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 func TestValidateTracepointFieldsRejectsOversizedPatterns(t *testing.T) {

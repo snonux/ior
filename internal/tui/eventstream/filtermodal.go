@@ -1,6 +1,6 @@
 package eventstream
 
-import tracefilter "ior/internal/tui/tracefilter"
+import tracefilter "git.buetow.org/ior/internal/tui/tracefilter"
 
 // FilterModal is the stream tab's name for the shared filter modal, so its
 // signatures need no extra import of the tracefilter package.

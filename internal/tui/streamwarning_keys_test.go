@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/tui/eventstream"
+	"git.buetow.org/ior/internal/tui/eventstream"
 
 	tea "charm.land/bubbletea/v2"
 )

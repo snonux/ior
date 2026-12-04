@@ -3,8 +3,8 @@ package internal
 import (
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // The pair tracker is keyed by tid, and the kernel hands tid numbers out again

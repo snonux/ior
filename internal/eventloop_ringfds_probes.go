@@ -3,7 +3,7 @@ package internal
 import (
 	"sync/atomic"
 
-	"ior/internal/probemanager"
+	"git.buetow.org/ior/internal/probemanager"
 )
 
 // ringProbeWatch fences registered-ring knowledge across runtime gaps in its

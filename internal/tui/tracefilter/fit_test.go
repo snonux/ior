@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"

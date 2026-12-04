@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/common"
 
 	"github.com/charmbracelet/x/ansi"
 )

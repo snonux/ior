@@ -3,7 +3,7 @@ package probemanager
 import (
 	"errors"
 	"fmt"
-	"ior/internal/tracepoints"
+	"git.buetow.org/ior/internal/tracepoints"
 	"os"
 	"runtime/debug"
 	"slices"

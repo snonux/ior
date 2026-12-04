@@ -7,8 +7,8 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/flamegraph"
-	iorparquet "ior/internal/parquet"
+	"git.buetow.org/ior/internal/flamegraph"
+	iorparquet "git.buetow.org/ior/internal/parquet"
 )
 
 const (

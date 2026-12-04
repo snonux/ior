@@ -1,6 +1,6 @@
 package eventstream
 
-import "ior/internal/streamrow"
+import "git.buetow.org/ior/internal/streamrow"
 
 // RingBuffer is a type alias for streamrow.RingBuffer. The concrete
 // implementation lives in the lower-level streamrow package so the core

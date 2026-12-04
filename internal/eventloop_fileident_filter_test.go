@@ -6,10 +6,10 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Task e23: the exit handler tracks descriptors and checks procfs answers

@@ -5,8 +5,8 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"ior/internal/globalfilter"
-	"ior/internal/probemanager"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/probemanager"
 )
 
 // Tests for the -516 row of a run that does not trace restart_syscall

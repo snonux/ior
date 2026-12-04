@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/parquet"
-	"ior/internal/streamrow"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/streamrow"
 
 	tea "charm.land/bubbletea/v2"
 )

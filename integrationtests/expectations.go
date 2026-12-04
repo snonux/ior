@@ -9,9 +9,9 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/file"
-	"ior/internal/flamegraph"
-	iorparquet "ior/internal/parquet"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/flamegraph"
+	iorparquet "git.buetow.org/ior/internal/parquet"
 
 	parquetgo "github.com/parquet-go/parquet-go"
 )

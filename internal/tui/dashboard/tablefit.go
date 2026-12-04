@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	common "ior/internal/tui/common"
+	common "git.buetow.org/ior/internal/tui/common"
 )
 
 // tableSpec describes a dashboard table and how it gives way on a terminal

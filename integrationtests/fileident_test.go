@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	iorparquet "ior/internal/parquet"
+	iorparquet "git.buetow.org/ior/internal/parquet"
 )
 
 // Task 603 end to end: the kernel program says which file a descriptor named

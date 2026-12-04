@@ -3,8 +3,8 @@ package globalfilter
 import (
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // noReturnPair builds a noreturn row the way the event loop emits it

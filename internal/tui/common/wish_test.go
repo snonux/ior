@@ -3,7 +3,7 @@ package common
 import (
 	"testing"
 
-	"ior/internal/statsengine"
+	"git.buetow.org/ior/internal/statsengine"
 )
 
 // TestCarryRetentionOutlivesTheSelectionWish ties the two clocks together:

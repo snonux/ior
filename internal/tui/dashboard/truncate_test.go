@@ -4,7 +4,7 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	common "ior/internal/tui/common"
+	common "git.buetow.org/ior/internal/tui/common"
 )
 
 // TestDashboardTruncatorsKeepUTF8AndWidth is the regression for byte-based

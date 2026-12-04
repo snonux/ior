@@ -1,7 +1,7 @@
 package internal
 
 import (
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // handleOpenNameFixupEvent splices a recovered path into the enter event that

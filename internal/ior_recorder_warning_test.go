@@ -8,10 +8,10 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/flags"
-	"ior/internal/parquet"
-	"ior/internal/runtime"
-	"ior/internal/streamrow"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/streamrow"
 )
 
 // scriptedRowRecorder is a runtime.RowRecorder fake. Record returns the

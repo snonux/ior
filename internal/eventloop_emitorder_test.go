@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/benchutil"
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/benchutil"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // The tests in this file pin the contract of run(), the production path

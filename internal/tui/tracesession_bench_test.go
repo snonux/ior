@@ -5,8 +5,8 @@ import (
 	"sync"
 	"testing"
 
-	"ior/internal/runtime"
-	"ior/internal/streamrow"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/streamrow"
 )
 
 // benchRow is a realistically populated stream row (the same ~250-byte struct

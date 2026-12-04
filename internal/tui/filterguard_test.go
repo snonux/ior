@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/globalfilter"
-	"ior/internal/tui/messages"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/types"
 )
 
 // liveFilterRecorder stands in for the running eventloop's SetFilter: the TUI

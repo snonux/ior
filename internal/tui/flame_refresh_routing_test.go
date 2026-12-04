@@ -5,7 +5,7 @@ import (
 	"errors"
 	"testing"
 
-	coreflamegraph "ior/internal/flamegraph"
+	coreflamegraph "git.buetow.org/ior/internal/flamegraph"
 
 	tea "charm.land/bubbletea/v2"
 )

@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/flags"
-	"ior/internal/runtime"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/runtime"
 )
 
 // modeFlag is one mode-selecting command-line flag together with the config

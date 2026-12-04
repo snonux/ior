@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"ior/internal/flags"
+	"git.buetow.org/ior/internal/flags"
 )
 
 // startupConfig returns a default config with the given -pid/-tid values,

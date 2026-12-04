@@ -5,10 +5,10 @@ import (
 	"strconv"
 	"time"
 
-	"ior/internal/flags"
-	"ior/internal/sampling"
-	"ior/internal/streamrow"
-	"ior/internal/textsafe"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/sampling"
+	"git.buetow.org/ior/internal/streamrow"
+	"git.buetow.org/ior/internal/textsafe"
 
 	parquetgo "github.com/parquet-go/parquet-go"
 )

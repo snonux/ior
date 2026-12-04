@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"testing"
 
-	coreflamegraph "ior/internal/flamegraph"
-	"ior/internal/types"
+	coreflamegraph "git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/types"
 
 	"github.com/charmbracelet/harmonica"
 )

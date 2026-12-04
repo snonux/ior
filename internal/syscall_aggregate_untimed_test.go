@@ -3,8 +3,8 @@ package internal
 import (
 	"testing"
 
-	"ior/internal/statsengine"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Untimed counts are invocations the kernel counted without a duration

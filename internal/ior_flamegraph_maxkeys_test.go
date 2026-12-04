@@ -3,8 +3,8 @@ package internal
 import (
 	"testing"
 
-	"ior/internal/flags"
-	"ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/flamegraph"
 )
 
 // -flamegraph-max-keys reaches the recorder that -flamegraph builds (task

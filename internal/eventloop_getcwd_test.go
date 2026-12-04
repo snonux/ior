@@ -6,11 +6,11 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/generate"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/generate"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // getcwd's path is an output buffer, so the kernel reads it back at sys_exit

@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/textsafe"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/textsafe"
 )
 
 // TestPlainSinkReportsDroppedRows: onErr fires once per failed write with the

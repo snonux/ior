@@ -6,8 +6,8 @@ import (
 	"os"
 	"strings"
 
-	"ior/internal/flags"
-	"ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/flamegraph"
 )
 
 // runnerDeps bundles all injectable function dependencies used by the mode

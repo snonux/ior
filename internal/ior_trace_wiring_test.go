@@ -11,10 +11,10 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/globalfilter"
-	"ior/internal/probemanager"
-	"ior/internal/statsengine"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/types"
 )
 
 // newTraceEventLoop is what -plain and -flamegraph (and the TUI) run, so the

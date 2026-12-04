@@ -6,12 +6,12 @@ import (
 	"fmt"
 	"time"
 
-	"ior/internal/atomicfile"
-	"ior/internal/globalfilter"
-	"ior/internal/parquet"
-	"ior/internal/runtime"
-	"ior/internal/sampling"
-	common "ior/internal/tui/common"
+	"git.buetow.org/ior/internal/atomicfile"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/sampling"
+	common "git.buetow.org/ior/internal/tui/common"
 
 	tea "charm.land/bubbletea/v2"
 )

@@ -6,7 +6,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // TestMismatchPercentIsSharePerPair pins task sq2: mismatches are counted per

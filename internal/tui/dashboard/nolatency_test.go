@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/statsengine"
+	"git.buetow.org/ior/internal/statsengine"
 )
 
 // noLatencyFixture is a snapshot with one timed syscall/process and one

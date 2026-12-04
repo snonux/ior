@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
-	coreflamegraph "ior/internal/flamegraph"
-	"ior/internal/types"
+	coreflamegraph "git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/types"
 
 	tea "charm.land/bubbletea/v2"
 )

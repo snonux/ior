@@ -1,4 +1,4 @@
-module ior
+module git.buetow.org/ior
 
 go 1.26.0
 

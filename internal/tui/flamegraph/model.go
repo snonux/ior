@@ -7,8 +7,8 @@ import (
 	"strings"
 	"time"
 
-	coreflamegraph "ior/internal/flamegraph"
-	common "ior/internal/tui/common"
+	coreflamegraph "git.buetow.org/ior/internal/flamegraph"
+	common "git.buetow.org/ior/internal/tui/common"
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"

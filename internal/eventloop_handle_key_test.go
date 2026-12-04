@@ -5,9 +5,9 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/file"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // TestHandleKeyDistinguishesTypeAndBytes: the key is the pair the kernel

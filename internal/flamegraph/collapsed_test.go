@@ -9,11 +9,11 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/collapse"
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/textsafe"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/collapse"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/textsafe"
+	"git.buetow.org/ior/internal/types"
 )
 
 // writeTestRecording builds a real .ior.zst recording through the production

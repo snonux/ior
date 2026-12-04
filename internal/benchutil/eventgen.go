@@ -3,8 +3,8 @@ package benchutil
 import (
 	"syscall"
 
-	"ior/internal/generate"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/generate"
+	"git.buetow.org/ior/internal/types"
 )
 
 const (

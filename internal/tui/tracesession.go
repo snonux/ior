@@ -1,11 +1,11 @@
 package tui
 
 import (
-	"ior/internal/globalfilter"
-	"ior/internal/parquet"
-	"ior/internal/runtime"
-	"ior/internal/streamrow"
-	"ior/internal/tui/eventstream"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/streamrow"
+	"git.buetow.org/ior/internal/tui/eventstream"
 )
 
 // traceSessionBindings is the view of the TUI runtime bindings that one trace

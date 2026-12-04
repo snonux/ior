@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	common "ior/internal/tui/common"
+	common "git.buetow.org/ior/internal/tui/common"
 )
 
 // wishClock is the clock the wanted-path expiry reads; tests replace it.

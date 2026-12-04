@@ -3,9 +3,9 @@ package internal
 import (
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // The task:task_newtask record names a new tid before its first syscall. These

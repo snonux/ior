@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"ior/internal/sampling"
-	"ior/internal/streamrow"
+	"git.buetow.org/ior/internal/sampling"
+	"git.buetow.org/ior/internal/streamrow"
 )
 
 const (

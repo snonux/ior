@@ -4,7 +4,7 @@ import (
 	"context"
 	"testing"
 
-	"ior/internal/event"
+	"git.buetow.org/ior/internal/event"
 )
 
 // TestRunIgnoresEmptyRawPayload checks that an empty raw record is skipped

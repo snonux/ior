@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 // targetExitLoop builds an event loop armed the way runTraceLoop arms a

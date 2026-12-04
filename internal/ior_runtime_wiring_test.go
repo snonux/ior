@@ -5,14 +5,14 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/flags"
-	"ior/internal/globalfilter"
-	"ior/internal/parquet"
-	"ior/internal/runtime"
-	"ior/internal/statsengine"
-	"ior/internal/streamrow"
-	"ior/internal/tracepoints"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/streamrow"
+	"git.buetow.org/ior/internal/tracepoints"
+	"git.buetow.org/ior/internal/types"
 )
 
 // The runtime contract is interface-typed (audit task a2) so the core's

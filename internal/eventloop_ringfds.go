@@ -3,9 +3,9 @@ package internal
 import (
 	"math"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Naming the ring behind a registered-ring index (task js2).

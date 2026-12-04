@@ -4,9 +4,9 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 // TestRepeatedGroupDeadRecordsCountOneDeath covers kernels whose tracepoint has

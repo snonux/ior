@@ -4,12 +4,12 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/globalfilter/presenter"
-	"ior/internal/statsengine"
-	"ior/internal/streamrow"
-	common "ior/internal/tui/common"
-	"ior/internal/tui/messages"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/globalfilter/presenter"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/streamrow"
+	common "git.buetow.org/ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/types"
 
 	tea "charm.land/bubbletea/v2"
 )

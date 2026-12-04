@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/collapse"
-	appconfig "ior/internal/config"
-	"ior/internal/textsafe"
+	"git.buetow.org/ior/internal/collapse"
+	appconfig "git.buetow.org/ior/internal/config"
+	"git.buetow.org/ior/internal/textsafe"
 )
 
 // parseForTest builds a fresh FlagSet and parses the given args, returning

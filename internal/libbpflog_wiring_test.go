@@ -8,8 +8,8 @@ import (
 
 	bpf "github.com/aquasecurity/libbpfgo"
 
-	"ior/internal/flags"
-	"ior/internal/runtime"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/runtime"
 )
 
 // libbpfLogIsTUI reads the logger's mode under its mutex, like log does.

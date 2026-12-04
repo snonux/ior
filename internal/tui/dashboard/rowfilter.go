@@ -3,9 +3,9 @@ package dashboard
 import (
 	"strings"
 
-	"ior/internal/globalfilter"
-	"ior/internal/globalfilter/presenter"
-	"ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter/presenter"
+	"git.buetow.org/ior/internal/tui/messages"
 
 	tea "charm.land/bubbletea/v2"
 )

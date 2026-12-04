@@ -3,7 +3,7 @@ package tui
 import (
 	"testing"
 
-	"ior/internal/parquet"
+	"git.buetow.org/ior/internal/parquet"
 )
 
 // TestRuntimeBindingsRecorderShedsInsteadOfBlocking pins the TUI side of the

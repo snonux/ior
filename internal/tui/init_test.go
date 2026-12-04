@@ -4,7 +4,7 @@ import (
 	"reflect"
 	"testing"
 
-	"ior/internal/runtime"
+	"git.buetow.org/ior/internal/runtime"
 
 	tea "charm.land/bubbletea/v2"
 )

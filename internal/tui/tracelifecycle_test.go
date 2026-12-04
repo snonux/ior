@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/parquet"
+	"git.buetow.org/ior/internal/parquet"
 )
 
 func TestFormatRecorderStatusSurfacesDroppedRows(t *testing.T) {

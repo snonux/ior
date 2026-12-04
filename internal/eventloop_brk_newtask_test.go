@@ -3,7 +3,7 @@ package internal
 import (
 	"testing"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // A lost exit leaves the old owner's break behind. Only a new process's

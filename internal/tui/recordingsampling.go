@@ -1,8 +1,8 @@
 package tui
 
 import (
-	"ior/internal/runtime"
-	"ior/internal/sampling"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/sampling"
 )
 
 // The TUI side of marking an R recording as sampled (task qs2). A recording

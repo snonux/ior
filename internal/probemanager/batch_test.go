@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // newFamilyTestManager registers read/write (FS), socket/connect (Network)

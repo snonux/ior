@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // ValidateTracepointFields checks string filters that are applied against

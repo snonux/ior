@@ -6,8 +6,8 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // The payload comm of an open or exec enter record is task->comm at the moment

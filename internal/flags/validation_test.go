@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // withPinnedPidMax pins the pid_max validation bound for one test so

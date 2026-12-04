@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/flags"
+	"git.buetow.org/ior/internal/flags"
 )
 
 // TestRunTraceWithContextRejectsUnwritableFlamegraphOutputBeforeSetup is the

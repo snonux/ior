@@ -9,9 +9,9 @@ import (
 	"math"
 	"unsafe"
 
-	"ior/internal/flags"
-	"ior/internal/statsengine"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/types"
 
 	bpf "github.com/aquasecurity/libbpfgo"
 )

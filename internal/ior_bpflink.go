@@ -6,7 +6,7 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"ior/internal/probemanager"
+	"git.buetow.org/ior/internal/probemanager"
 
 	bpf "github.com/aquasecurity/libbpfgo"
 )

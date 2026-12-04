@@ -18,7 +18,7 @@ import (
 
 	"gopkg.in/yaml.v3"
 
-	"ior/internal/gatecmd"
+	"git.buetow.org/ior/internal/gatecmd"
 )
 
 // repoRoot returns the repository root, resolved from this test's own location
@@ -726,8 +726,8 @@ func TestLintArgvCoversTheWholeModule(t *testing.T) {
 // unsafeptr exemption names exactly one package. Widening it disables the
 // analyzer module-wide while `mage vet` keeps exiting 0.
 func TestVetArgvCoversTheWholeModule(t *testing.T) {
-	if got := gatecmd.VetUnsafeptrExempt; got != "ior/cmd/ioworkload" {
-		t.Errorf("VetUnsafeptrExempt is %q, want \"ior/cmd/ioworkload\"; it disables the unsafeptr analyzer for whatever it names", got)
+	if got := gatecmd.VetUnsafeptrExempt; got != "git.buetow.org/ior/cmd/ioworkload" {
+		t.Errorf("VetUnsafeptrExempt is %q, want \"git.buetow.org/ior/cmd/ioworkload\"; it disables the unsafeptr analyzer for whatever it names", got)
 	}
 	assertArgvAllowed(t, "VetUnsafeptrExempted", gatecmd.VetUnsafeptrExempted(),
 		[]string{"go", "vet", "-unsafeptr=false", gatecmd.VetUnsafeptrExempt})
@@ -736,7 +736,7 @@ func TestVetArgvCoversTheWholeModule(t *testing.T) {
 	// pinned is that it adds nothing but `go vet` to it: an extra
 	// `-printf=false` here would switch an analyzer off module-wide, and it is
 	// the one argument slot no literal assertion used to see.
-	packages := []string{"ior/internal", "ior/cmd/ior"}
+	packages := []string{"git.buetow.org/ior/internal", "git.buetow.org/ior/cmd/ior"}
 	assertArgvAllowed(t, "VetAll", gatecmd.VetAll(packages),
 		append([]string{"go", "vet"}, packages...))
 }

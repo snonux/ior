@@ -4,8 +4,8 @@ import (
 	"math"
 	"os"
 
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Address-space accounting (Pair.AddressSpaceBytes, parquet address_space_bytes,

@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Task xr2 benchmarks: what the comm resolver costs under thread churn.

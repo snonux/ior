@@ -1,8 +1,8 @@
 package tui
 
 import (
-	dashboardui "ior/internal/tui/dashboard"
-	"ior/internal/tui/messages"
+	dashboardui "git.buetow.org/ior/internal/tui/dashboard"
+	"git.buetow.org/ior/internal/tui/messages"
 
 	tea "charm.land/bubbletea/v2"
 )

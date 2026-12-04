@@ -4,9 +4,9 @@ import (
 	"math"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // pg is the host page size the production code rounds to; tests express every

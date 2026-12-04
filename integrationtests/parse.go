@@ -3,7 +3,7 @@ package integrationtests
 import (
 	"fmt"
 
-	"ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/flamegraph"
 )
 
 // TestResult holds all captured I/O records from a single ior run.

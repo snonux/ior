@@ -1,8 +1,8 @@
 package messages
 
 import (
-	"ior/internal/globalfilter"
-	"ior/internal/statsengine"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/statsengine"
 )
 
 // PidSelectedMsg is emitted when the user selects a PID from the process table.

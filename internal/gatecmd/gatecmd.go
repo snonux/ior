@@ -36,7 +36,7 @@ const (
 // []byte so the workload can fault the shared page in, and vet cannot tell a
 // kernel-supplied mapping address from a raw integer. Every other package is
 // vetted with the full analyzer set.
-const VetUnsafeptrExempt = "ior/cmd/ioworkload"
+const VetUnsafeptrExempt = "git.buetow.org/ior/cmd/ioworkload"
 
 // LintConfigVerify is the pre-flight that rejects a configuration `run` would
 // otherwise half-ignore: golangci-lint silently drops keys it does not

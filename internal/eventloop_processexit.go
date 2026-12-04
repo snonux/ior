@@ -1,8 +1,8 @@
 package internal
 
 import (
-	"ior/internal/statsengine"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/types"
 )
 
 // handleProcessExitEvent applies a sched:sched_process_exit control record to

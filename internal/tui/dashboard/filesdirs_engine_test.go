@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/statsengine"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/types"
 )
 
 // engineSnapshotForDominantDir is the task 0r2 scenario on a real engine:

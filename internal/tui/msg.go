@@ -1,6 +1,6 @@
 package tui
 
-import "ior/internal/tui/messages"
+import "git.buetow.org/ior/internal/tui/messages"
 
 // PidSelectedMsg is emitted when the user selects a PID from the process table.
 type PidSelectedMsg = messages.PidSelectedMsg

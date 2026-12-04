@@ -8,7 +8,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/tui/messages"
 
 	tea "charm.land/bubbletea/v2"
 )

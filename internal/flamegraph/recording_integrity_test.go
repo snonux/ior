@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/sampling"
+	"git.buetow.org/ior/internal/sampling"
 
 	"github.com/DataDog/zstd"
 	zstddecode "github.com/klauspost/compress/zstd"

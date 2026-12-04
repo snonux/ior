@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"slices"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/types"
 )
 
 // fdTracker holds the traced processes' open file-descriptor tables and a

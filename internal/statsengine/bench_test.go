@@ -5,7 +5,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 func BenchmarkSyscallAccumulatorSnapshot(b *testing.B) {

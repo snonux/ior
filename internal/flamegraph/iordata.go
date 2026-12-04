@@ -10,11 +10,11 @@ import (
 	"strings"
 	"time"
 
-	"ior/internal/atomicfile"
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/sampling"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/atomicfile"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/sampling"
+	"git.buetow.org/ior/internal/types"
 
 	"github.com/DataDog/zstd" // Go stdlib does not include zstd; third-party dep required
 	zstddecode "github.com/klauspost/compress/zstd"

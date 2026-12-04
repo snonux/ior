@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/parquet"
-	"ior/internal/streamrow"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/streamrow"
 )
 
 // takeRecorder is a RowRecorder whose failure is handed out once, like

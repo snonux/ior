@@ -1,8 +1,8 @@
 package internal
 
 import (
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // rekeyExecCaller applies the tid change of an execve by a non-leader thread.

@@ -5,8 +5,8 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 // A task_newtask record carries the name the child inherited, which is the

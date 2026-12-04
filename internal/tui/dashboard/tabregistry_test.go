@@ -5,11 +5,11 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/statsengine"
-	common "ior/internal/tui/common"
-	"ior/internal/tui/eventstream"
-	flamegraphtui "ior/internal/tui/flamegraph"
-	"ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/statsengine"
+	common "git.buetow.org/ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/eventstream"
+	flamegraphtui "git.buetow.org/ior/internal/tui/flamegraph"
+	"git.buetow.org/ior/internal/tui/messages"
 
 	"charm.land/bubbles/v2/key"
 	tea "charm.land/bubbletea/v2"

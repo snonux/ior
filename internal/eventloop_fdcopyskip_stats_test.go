@@ -7,7 +7,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/file"
+	"git.buetow.org/ior/internal/file"
 )
 
 // fdCopySkipStatPrefix is the start of the end-of-run line that reports

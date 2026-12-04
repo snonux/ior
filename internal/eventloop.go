@@ -5,12 +5,12 @@ import (
 	"sync/atomic"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/globalfilter"
-	"ior/internal/runtime"
-	"ior/internal/statsengine"
-	"ior/internal/textsafe"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/textsafe"
+	"git.buetow.org/ior/internal/types"
 )
 
 const sysEnterNameToHandleAtName = "name_to_handle_at"

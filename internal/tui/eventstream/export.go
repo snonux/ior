@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"ior/internal/atomicfile"
-	"ior/internal/textsafe"
+	"git.buetow.org/ior/internal/atomicfile"
+	"git.buetow.org/ior/internal/textsafe"
 )
 
 // shellSplit tokenizes s using POSIX-like shell quoting rules so that paths

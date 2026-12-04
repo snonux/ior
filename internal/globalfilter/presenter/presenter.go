@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 // CompareOpSymbol returns the display symbol for a numeric comparison operator

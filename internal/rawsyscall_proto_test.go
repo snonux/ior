@@ -5,7 +5,7 @@ import (
 	"slices"
 	"testing"
 
-	"ior/internal/probemanager"
+	"git.buetow.org/ior/internal/probemanager"
 )
 
 // Tests of the raw syscall prototype's userspace half (task 703). The BPF

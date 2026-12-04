@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"slices"
 
-	"ior/internal/tracepoints"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/tracepoints"
+	"git.buetow.org/ior/internal/types"
 )
 
 // SyscallError is one per-syscall failure of a batch attach or detach.

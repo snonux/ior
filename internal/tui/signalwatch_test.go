@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/parquet"
-	"ior/internal/streamrow"
-	common "ior/internal/tui/common"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/streamrow"
+	common "git.buetow.org/ior/internal/tui/common"
 
 	tea "charm.land/bubbletea/v2"
 )

@@ -7,9 +7,9 @@ import (
 	"testing"
 	"time"
 
-	dashboardui "ior/internal/tui/dashboard"
-	"ior/internal/tui/probes"
-	"ior/internal/types"
+	dashboardui "git.buetow.org/ior/internal/tui/dashboard"
+	"git.buetow.org/ior/internal/tui/probes"
+	"git.buetow.org/ior/internal/types"
 
 	tea "charm.land/bubbletea/v2"
 )

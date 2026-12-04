@@ -6,7 +6,7 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/file"
+	"git.buetow.org/ior/internal/file"
 )
 
 // TestFdIndexChurnDoesNotAllocate pins the steady state the idle-entry list

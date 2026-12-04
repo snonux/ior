@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/parkwait"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/parkwait"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Tests for the change hook (SetChangeHook, tasks o03 and x13). The event loop

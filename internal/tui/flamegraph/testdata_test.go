@@ -4,10 +4,10 @@ import (
 	"fmt"
 	"math"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	coreflamegraph "ior/internal/flamegraph"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	coreflamegraph "git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/types"
 )
 
 const (

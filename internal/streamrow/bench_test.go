@@ -3,9 +3,9 @@ package streamrow
 import (
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/types"
 )
 
 var benchmarkRowSink Row

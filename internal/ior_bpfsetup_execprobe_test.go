@@ -8,7 +8,7 @@ import (
 	"sync"
 	"testing"
 
-	"ior/internal/probemanager"
+	"git.buetow.org/ior/internal/probemanager"
 )
 
 // The exec probe is attached outside the probemanager's enter/exit pair model,

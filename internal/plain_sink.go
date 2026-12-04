@@ -5,8 +5,8 @@ import (
 	"os"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/textsafe"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/textsafe"
 )
 
 // plainFlushBytes is the buffered output size that triggers a write. One

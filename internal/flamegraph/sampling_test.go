@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/sampling"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/sampling"
+	"git.buetow.org/ior/internal/types"
 )
 
 // sampledSummary is what a run with -syscall-sampling-syscalls read=10 leaves

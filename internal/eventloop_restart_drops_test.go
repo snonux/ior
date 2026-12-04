@@ -4,7 +4,7 @@ import (
 	"errors"
 	"testing"
 
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 // Tests for the drop check of the restart_syscall fold (task p03,

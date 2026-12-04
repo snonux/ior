@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/probemanager"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/types"
 
 	tea "charm.land/bubbletea/v2"
 )

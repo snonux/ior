@@ -4,7 +4,7 @@ import (
 	"context"
 	"time"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // targetWatchInterval is how often the liveness watcher checks the -pid / -tid

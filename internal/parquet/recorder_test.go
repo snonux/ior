@@ -11,7 +11,7 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"ior/internal/streamrow"
+	"git.buetow.org/ior/internal/streamrow"
 )
 
 func TestRecorderRoundTrip(t *testing.T) {

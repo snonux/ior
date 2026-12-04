@@ -5,9 +5,9 @@ import (
 	"os"
 	"runtime"
 
-	"ior/internal"
-	"ior/internal/flags"
-	"ior/internal/tui"
+	"git.buetow.org/ior/internal"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/tui"
 )
 
 // main is the entry point for the application. It checks if the OS is Linux,

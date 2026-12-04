@@ -5,8 +5,8 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/file"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Task nr2, review hardening: two properties of the shared open file

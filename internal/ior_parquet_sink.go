@@ -7,12 +7,12 @@ import (
 	"strings"
 	"sync"
 
-	"ior/internal/event"
-	"ior/internal/flags"
-	"ior/internal/globalfilter"
-	"ior/internal/parquet"
-	"ior/internal/sampling"
-	"ior/internal/streamrow"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/sampling"
+	"git.buetow.org/ior/internal/streamrow"
 
 	bpf "github.com/aquasecurity/libbpfgo"
 )

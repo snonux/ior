@@ -4,9 +4,9 @@ import (
 	"slices"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/flags"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Tests for the restart_syscall fold in a run that samples restart_syscall

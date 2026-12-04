@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"testing"
 
-	common "ior/internal/tui/common"
+	common "git.buetow.org/ior/internal/tui/common"
 )
 
 // bubbleTestData returns n bubbles with distinct, well-separated values.

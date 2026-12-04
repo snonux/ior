@@ -8,11 +8,11 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/globalfilter"
-	"ior/internal/parkwait"
-	"ior/internal/parquet"
-	"ior/internal/runtime"
-	"ior/internal/streamrow"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/parkwait"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/streamrow"
 )
 
 // emitRows is the call sequence of the trace core's print callback: one

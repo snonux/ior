@@ -14,8 +14,8 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/flags"
-	"ior/internal/probemanager"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/probemanager"
 
 	bpf "github.com/aquasecurity/libbpfgo"
 )

@@ -8,9 +8,9 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"ior/internal/event"
-	"ior/internal/probemanager"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Folding a kernel-restarted call into one row (tasks fs2, 103 and t13).

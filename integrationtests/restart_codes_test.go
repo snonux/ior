@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	iorparquet "ior/internal/parquet"
+	iorparquet "git.buetow.org/ior/internal/parquet"
 )
 
 // restartTraceArgs traces exactly the calls the signal-restart workload makes.

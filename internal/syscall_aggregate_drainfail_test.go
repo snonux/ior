@@ -4,7 +4,7 @@ import (
 	"encoding/binary"
 	"testing"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // TestAggregateDrainFailureKeepsBaselines pins that a drain which fails

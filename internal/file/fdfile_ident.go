@@ -6,8 +6,8 @@ import (
 	"strconv"
 	"strings"
 
-	"ior/internal/textsafe"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/textsafe"
+	"git.buetow.org/ior/internal/types"
 )
 
 // File identity (task 603).

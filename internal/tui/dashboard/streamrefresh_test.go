@@ -4,10 +4,10 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/statsengine"
-	"ior/internal/tui/common"
-	"ior/internal/tui/eventstream"
-	"ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/eventstream"
+	"git.buetow.org/ior/internal/tui/messages"
 
 	tea "charm.land/bubbletea/v2"
 )

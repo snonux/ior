@@ -1,7 +1,7 @@
 package tui
 
 import (
-	tuiexport "ior/internal/tui/export"
+	tuiexport "git.buetow.org/ior/internal/tui/export"
 
 	"charm.land/lipgloss/v2"
 )

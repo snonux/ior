@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/statsengine"
-	"ior/internal/tui/eventstream"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/tui/eventstream"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"

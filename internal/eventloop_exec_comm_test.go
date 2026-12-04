@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // execCommTid models a task that forked from a shell and then exec'd: the tid

@@ -9,9 +9,9 @@ import (
 	"sync/atomic"
 	"testing"
 
-	"ior/internal/flags"
-	"ior/internal/probemanager"
-	"ior/internal/tracepoints"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/tracepoints"
 
 	bpf "github.com/aquasecurity/libbpfgo"
 )

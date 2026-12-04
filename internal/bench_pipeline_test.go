@@ -6,12 +6,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"ior/internal/benchutil"
-	"ior/internal/event"
-	"ior/internal/flamegraph"
-	"ior/internal/parquet"
-	"ior/internal/statsengine"
-	"ior/internal/streamrow"
+	"git.buetow.org/ior/internal/benchutil"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/streamrow"
 )
 
 const (

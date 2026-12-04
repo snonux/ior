@@ -8,7 +8,7 @@ import (
 	"strings"
 	"sync"
 
-	"ior/internal/atomicfile"
+	"git.buetow.org/ior/internal/atomicfile"
 
 	parquetgo "github.com/parquet-go/parquet-go"
 )

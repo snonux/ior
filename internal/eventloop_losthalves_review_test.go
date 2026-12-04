@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // What the review of task c23 found unpinned or wrong: the share of exits

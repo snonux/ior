@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/probemanager"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/types"
 )
 
 func TestRegisteredRingProbeGaps(t *testing.T) {

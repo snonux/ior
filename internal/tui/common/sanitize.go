@@ -3,7 +3,7 @@ package common
 import (
 	"strings"
 
-	"ior/internal/textsafe"
+	"git.buetow.org/ior/internal/textsafe"
 )
 
 // Placeholders used by Sanitize. Both are single-cell printable ASCII, so a

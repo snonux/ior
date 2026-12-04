@@ -3,7 +3,7 @@ package tui
 import (
 	"testing"
 
-	common "ior/internal/tui/common"
+	common "git.buetow.org/ior/internal/tui/common"
 )
 
 // TestTruncateHelpLineDisplayWidth checks help lines are cut by display cells:

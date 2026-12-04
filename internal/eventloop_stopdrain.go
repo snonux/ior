@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"time"
 
-	"ior/internal/event"
+	"git.buetow.org/ior/internal/event"
 )
 
 // defaultStopDrainBudget bounds how long the event loop keeps decoding the

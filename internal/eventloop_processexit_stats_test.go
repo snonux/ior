@@ -4,9 +4,9 @@ import (
 	"context"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/statsengine"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/types"
 )
 
 // recycledStatsPid is the PID the kernel hands from a dead process to a new

@@ -6,8 +6,8 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	coreflamegraph "ior/internal/flamegraph"
-	"ior/internal/types"
+	coreflamegraph "git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/types"
 )
 
 // newNamedSessionTrie builds a live trie whose processes are all called comm.

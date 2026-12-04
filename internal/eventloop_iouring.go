@@ -3,9 +3,9 @@ package internal
 import (
 	"syscall"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/types"
 )
 
 // io_uring ABI bits that turn the descriptor of a call into an index into the

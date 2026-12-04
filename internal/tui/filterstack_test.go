@@ -3,8 +3,8 @@ package tui
 import (
 	"testing"
 
-	"ior/internal/globalfilter"
-	"ior/internal/globalfilter/presenter"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter/presenter"
 )
 
 // TestGlobalFilterActionLabelUsesPresenterTokens checks the derived label of

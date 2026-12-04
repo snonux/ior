@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/flags"
+	"git.buetow.org/ior/internal/flags"
 )
 
 // fakeProc lays out a procfs-like tree: one directory per pid with a task/

@@ -8,7 +8,7 @@ import (
 
 	"charm.land/lipgloss/v2"
 
-	"ior/internal/textsafe"
+	"git.buetow.org/ior/internal/textsafe"
 )
 
 // Attacker-controlled payloads used by the sanitiser tests: a spoofed OSC 8

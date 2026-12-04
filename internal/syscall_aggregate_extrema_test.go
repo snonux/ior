@@ -3,8 +3,8 @@ package internal
 import (
 	"testing"
 
-	"ior/internal/statsengine"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/types"
 )
 
 // A drain whose cumulative extrema did not move estimates the delta's extrema

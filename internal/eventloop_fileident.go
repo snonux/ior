@@ -5,9 +5,9 @@ import (
 	"math"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Naming a descriptor by the file it was, not by its number (task 603).

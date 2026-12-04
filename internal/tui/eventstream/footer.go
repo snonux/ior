@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/common"
 
 	"charm.land/lipgloss/v2"
 )

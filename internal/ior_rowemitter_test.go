@@ -3,10 +3,10 @@ package internal
 import (
 	"testing"
 
-	"ior/internal/flags"
-	"ior/internal/globalfilter"
-	"ior/internal/runtime"
-	"ior/internal/streamrow"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/streamrow"
 )
 
 // countingRowEmitter is a runtime.RowEmitter that only collects the rows it

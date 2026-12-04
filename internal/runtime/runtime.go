@@ -8,13 +8,13 @@ import (
 	"context"
 	"sync"
 
-	"ior/internal/flamegraph"
-	"ior/internal/globalfilter"
-	"ior/internal/parquet"
-	"ior/internal/probemanager"
-	"ior/internal/statsengine"
-	"ior/internal/streamrow"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/streamrow"
+	"git.buetow.org/ior/internal/types"
 )
 
 // TraceStarter starts tracing and returns when startup succeeds or fails.

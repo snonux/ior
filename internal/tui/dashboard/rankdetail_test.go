@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/statsengine"
+	"git.buetow.org/ior/internal/statsengine"
 )
 
 // The treemap and bubble builders rank first and format Detail afterwards,

@@ -6,12 +6,12 @@ import (
 	"path/filepath"
 	"testing"
 
-	"ior/internal/globalfilter"
-	"ior/internal/parquet"
-	"ior/internal/probemanager"
-	"ior/internal/runtime"
-	"ior/internal/sampling"
-	"ior/internal/streamrow"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/sampling"
+	"git.buetow.org/ior/internal/streamrow"
 
 	parquetgo "github.com/parquet-go/parquet-go"
 )

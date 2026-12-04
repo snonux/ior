@@ -7,8 +7,8 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/file"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/types"
 )
 
 // TestPairTrackerPrevTimesEvictsOldestEntries verifies the per-TID

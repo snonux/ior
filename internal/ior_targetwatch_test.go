@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/event"
+	"git.buetow.org/ior/internal/event"
 )
 
 // statLine is a /proc/<pid>/stat line: the command name is deliberately nasty

@@ -8,9 +8,9 @@ import (
 	"testing"
 	"time"
 
-	coreflamegraph "ior/internal/flamegraph"
-	common "ior/internal/tui/common"
-	"ior/internal/types"
+	coreflamegraph "git.buetow.org/ior/internal/flamegraph"
+	common "git.buetow.org/ior/internal/tui/common"
+	"git.buetow.org/ior/internal/types"
 
 	tea "charm.land/bubbletea/v2"
 )

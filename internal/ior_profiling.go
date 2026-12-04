@@ -9,7 +9,7 @@ import (
 	"sync"
 	"time"
 
-	"ior/internal/flags"
+	"git.buetow.org/ior/internal/flags"
 )
 
 // profilingControl manages optional CPU, memory, and execution-trace profiling

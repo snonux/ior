@@ -4,7 +4,7 @@ import (
 	"fmt"
 	"strings"
 
-	"ior/internal/atomicfile"
+	"git.buetow.org/ior/internal/atomicfile"
 )
 
 // probeNameChars is atomicfile.ProbeNameChars; tests replace it to simulate a

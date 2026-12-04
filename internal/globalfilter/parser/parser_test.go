@@ -3,7 +3,7 @@ package parser_test
 import (
 	"testing"
 
-	"ior/internal/globalfilter/parser"
+	"git.buetow.org/ior/internal/globalfilter/parser"
 )
 
 func TestParseDurationNsAcceptsValidInputs(t *testing.T) {

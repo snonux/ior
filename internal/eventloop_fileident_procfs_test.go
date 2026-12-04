@@ -6,8 +6,8 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/file"
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 // Task 603, the procfs side of the identity check: how often procfs is asked

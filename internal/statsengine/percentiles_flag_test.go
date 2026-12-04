@@ -3,7 +3,7 @@ package statsengine
 import (
 	"testing"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // TestSnapshotNoPercentilesMarksRowsWithoutSamples (task 003): a syscall that

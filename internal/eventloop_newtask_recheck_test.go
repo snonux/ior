@@ -6,8 +6,8 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Task xr2: a task_newtask seed used to queue one corrective /proc/<tid>/comm

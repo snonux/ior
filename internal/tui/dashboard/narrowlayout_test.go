@@ -3,7 +3,7 @@ package dashboard
 import (
 	"testing"
 
-	"ior/internal/statsengine"
+	"git.buetow.org/ior/internal/statsengine"
 )
 
 // TestIcicleKeepsLargestChildrenWhenTooNarrow pins that a level with more

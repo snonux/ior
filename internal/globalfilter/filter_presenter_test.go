@@ -6,9 +6,9 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/globalfilter"
-	"ior/internal/globalfilter/parser"
-	"ior/internal/globalfilter/presenter"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter/parser"
+	"git.buetow.org/ior/internal/globalfilter/presenter"
 )
 
 func TestFilterSummaryViaPresenter(t *testing.T) {

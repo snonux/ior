@@ -3,9 +3,9 @@ package dashboard
 import (
 	"testing"
 
-	coreflamegraph "ior/internal/flamegraph"
-	common "ior/internal/tui/common"
-	flamegraphtui "ior/internal/tui/flamegraph"
+	coreflamegraph "git.buetow.org/ior/internal/flamegraph"
+	common "git.buetow.org/ior/internal/tui/common"
+	flamegraphtui "git.buetow.org/ior/internal/tui/flamegraph"
 
 	tea "charm.land/bubbletea/v2"
 )

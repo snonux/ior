@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/parquet"
-	"ior/internal/statsengine"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/types"
 
 	bpf "github.com/aquasecurity/libbpfgo"
 	parquetgo "github.com/parquet-go/parquet-go"

@@ -1,8 +1,8 @@
 package internal
 
 import (
-	"ior/internal/file"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/types"
 )
 
 // The name of last resort for a close row (task xz2).

@@ -7,13 +7,13 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/flags"
-	"ior/internal/globalfilter"
-	"ior/internal/parquet"
-	"ior/internal/runtime"
-	"ior/internal/sampling"
-	"ior/internal/statsengine"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/sampling"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/types"
 )
 
 // The TUI's sampled-syscall list holds the built-in aggregate-only syscalls

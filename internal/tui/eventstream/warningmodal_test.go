@@ -6,8 +6,8 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/tui/common"
-	"ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/messages"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"

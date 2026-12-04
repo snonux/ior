@@ -1,7 +1,7 @@
 package internal
 
 import (
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // The clone(2) flags that decide what a new task shares with its creator

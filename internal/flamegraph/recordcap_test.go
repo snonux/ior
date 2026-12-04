@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/file"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/types"
 )
 
 // totalsOf sums every counter of the records, the exactness invariant of the

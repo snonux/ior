@@ -4,7 +4,7 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/file"
+	"git.buetow.org/ior/internal/file"
 )
 
 // Task kr2: registering a descriptor in the fd table must clear the procfs

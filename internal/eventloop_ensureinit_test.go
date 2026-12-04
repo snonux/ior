@@ -3,7 +3,7 @@ package internal
 import (
 	"testing"
 
-	"ior/internal/file"
+	"git.buetow.org/ior/internal/file"
 )
 
 // The trackers own their invariants: the loop's injection seam

@@ -4,7 +4,7 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 func TestEventGeneratorEventMethodsRoundTrip(t *testing.T) {

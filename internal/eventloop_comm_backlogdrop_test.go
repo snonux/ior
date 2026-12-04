@@ -3,8 +3,8 @@ package internal
 import (
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Task lz2: the drop-triggered staleness sweep (markAllStale) flags the cache

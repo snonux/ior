@@ -11,8 +11,8 @@ import (
 	"strconv"
 	"strings"
 
-	"ior/internal/sampling"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/sampling"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Recording stream layout (the payload inside the zstd frame of an .ior.zst):

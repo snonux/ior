@@ -9,7 +9,7 @@ import (
 	"strings"
 	"syscall"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // File is the common interface for file-like syscall payload representations.

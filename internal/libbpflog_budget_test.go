@@ -8,7 +8,7 @@ import (
 
 	bpf "github.com/aquasecurity/libbpfgo"
 
-	"ior/internal/textsafe"
+	"git.buetow.org/ior/internal/textsafe"
 )
 
 // TestShortenWarningGivesUnusedBytesToTheLongReason: a long reason between two

@@ -3,8 +3,8 @@ package dashboard
 import (
 	"testing"
 
-	"ior/internal/globalfilter"
-	"ior/internal/statsengine"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/statsengine"
 )
 
 // These tests pin that Enter on the Processes bubble chart acts on the bubble

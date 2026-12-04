@@ -1,8 +1,8 @@
 package eventstream
 
 import (
-	"ior/internal/event"
-	"ior/internal/streamrow"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/streamrow"
 )
 
 // StreamEvent is the stream tab's name for the shared row model.

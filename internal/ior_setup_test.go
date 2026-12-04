@@ -16,10 +16,10 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/flags"
-	"ior/internal/globalfilter"
-	"ior/internal/runtime"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/types"
 
 	bpf "github.com/aquasecurity/libbpfgo"
 )

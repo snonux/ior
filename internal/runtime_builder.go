@@ -1,10 +1,10 @@
 package internal
 
 import (
-	"ior/internal/flags"
-	"ior/internal/flamegraph"
-	"ior/internal/statsengine"
-	"ior/internal/streamrow"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/streamrow"
 )
 
 // runtimeComponents holds the freshly allocated trace-session components

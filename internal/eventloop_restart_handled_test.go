@@ -4,7 +4,7 @@ import (
 	"slices"
 	"testing"
 
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 // Tests for task t13 (eventloop_restart.go, "(1) restart_syscall"): a -516 row

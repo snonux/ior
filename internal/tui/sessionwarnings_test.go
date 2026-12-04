@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/runtime"
-	"ior/internal/streamrow"
-	"ior/internal/tui/eventstream"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/streamrow"
+	"git.buetow.org/ior/internal/tui/eventstream"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"

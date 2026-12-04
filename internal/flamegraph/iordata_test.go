@@ -13,7 +13,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 
 	"github.com/DataDog/zstd"
 )

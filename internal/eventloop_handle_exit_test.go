@@ -3,7 +3,7 @@ package internal
 import (
 	"testing"
 
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 // These tests cover the life of a handle name that is scoped to the process

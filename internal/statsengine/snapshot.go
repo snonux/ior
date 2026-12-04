@@ -5,7 +5,7 @@ import (
 	"strconv"
 	"time"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // TrendDirection is the direction of a time-window comparison.

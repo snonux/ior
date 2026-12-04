@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/globalfilter"
-	"ior/internal/streamrow"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/streamrow"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Task 89 split the rare payloads out of three hot ring-buffer records:

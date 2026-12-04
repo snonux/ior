@@ -6,7 +6,7 @@ import (
 	"strconv"
 	"strings"
 
-	"ior/internal/flags"
+	"git.buetow.org/ior/internal/flags"
 
 	"golang.org/x/sys/unix"
 )

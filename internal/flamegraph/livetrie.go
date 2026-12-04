@@ -7,8 +7,8 @@ import (
 	"sync"
 	"sync/atomic"
 
-	"ior/internal/collapse"
-	"ior/internal/event"
+	"git.buetow.org/ior/internal/collapse"
+	"git.buetow.org/ior/internal/event"
 )
 
 const (

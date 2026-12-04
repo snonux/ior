@@ -8,10 +8,10 @@ import (
 	"os"
 	"strings"
 
-	"ior/internal/collapse"
-	"ior/internal/csvlist"
-	"ior/internal/flamegraph"
-	"ior/internal/textsafe"
+	"git.buetow.org/ior/internal/collapse"
+	"git.buetow.org/ior/internal/csvlist"
+	"git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/textsafe"
 )
 
 // RunCollapsedConverter implements the `ior collapsed` subcommand: it reads

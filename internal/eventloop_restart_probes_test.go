@@ -9,10 +9,10 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/globalfilter"
-	"ior/internal/probemanager"
-	"ior/internal/textsafe"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/textsafe"
 )
 
 // Tests for the restart folds' guard against runtime probe changes (task o03,

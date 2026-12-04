@@ -5,7 +5,7 @@ import (
 	"strings"
 	"testing"
 
-	common "ior/internal/tui/common"
+	common "git.buetow.org/ior/internal/tui/common"
 )
 
 // Wide labels (task zo2): CJK runes and emoji take two terminal cells, and a

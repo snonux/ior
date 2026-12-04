@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/flags"
+	"git.buetow.org/ior/internal/flags"
 )
 
 // headlessFlamegraphConfig is a -flamegraph run: a file-output headless mode.

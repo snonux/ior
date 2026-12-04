@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"strings"
 
-	"ior/internal/probemanager"
-	common "ior/internal/tui/common"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/probemanager"
+	common "git.buetow.org/ior/internal/tui/common"
+	"git.buetow.org/ior/internal/types"
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"

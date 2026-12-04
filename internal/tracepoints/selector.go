@@ -7,7 +7,7 @@ import (
 	"slices"
 	"strings"
 
-	"ior/internal/csvlist"
+	"git.buetow.org/ior/internal/csvlist"
 )
 
 // Selector holds compiled include and exclude regexes for choosing which

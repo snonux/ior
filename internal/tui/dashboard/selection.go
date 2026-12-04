@@ -4,8 +4,8 @@ import (
 	"slices"
 	"time"
 
-	"ior/internal/statsengine"
-	common "ior/internal/tui/common"
+	"git.buetow.org/ior/internal/statsengine"
+	common "git.buetow.org/ior/internal/tui/common"
 )
 
 // keyedSelection is a selection offset into an ordered list of item

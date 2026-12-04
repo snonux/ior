@@ -4,10 +4,10 @@ import (
 	"errors"
 	"testing"
 
-	coreflamegraph "ior/internal/flamegraph"
-	"ior/internal/globalfilter"
-	"ior/internal/statsengine"
-	"ior/internal/tui/messages"
+	coreflamegraph "git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/statsengine"
+	"git.buetow.org/ior/internal/tui/messages"
 )
 
 // countingLiveTrie is a real LiveTrie that also counts its resets, so a test

@@ -5,9 +5,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	"ior/internal/file"
-	"ior/internal/flamegraph"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/types"
 
 	"github.com/DataDog/zstd"
 )

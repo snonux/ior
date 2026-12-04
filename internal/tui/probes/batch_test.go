@@ -5,8 +5,8 @@ import (
 	"errors"
 	"testing"
 
-	"ior/internal/probemanager"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/types"
 )
 
 // drainRun follows run r the way the TUI does (next, then Next of every

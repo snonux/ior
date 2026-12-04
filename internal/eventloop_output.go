@@ -3,7 +3,7 @@ package internal
 import (
 	"fmt"
 
-	"ior/internal/event"
+	"git.buetow.org/ior/internal/event"
 )
 
 // outputFormatter bundles the pair-emission and warning-notification callbacks

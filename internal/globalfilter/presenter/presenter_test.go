@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/globalfilter"
-	"ior/internal/globalfilter/presenter"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter/presenter"
 )
 
 func TestCompareOpSymbolCoversAllOps(t *testing.T) {

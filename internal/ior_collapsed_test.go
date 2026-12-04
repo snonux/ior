@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/flamegraph"
 )
 
 func TestRunCollapsedConverterDerivesStacks(t *testing.T) {

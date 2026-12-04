@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	common "ior/internal/tui/common"
+	common "git.buetow.org/ior/internal/tui/common"
 
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"

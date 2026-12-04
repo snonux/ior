@@ -6,9 +6,9 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/statsengine"
-	common "ior/internal/tui/common"
-	"ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/statsengine"
+	common "git.buetow.org/ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/messages"
 )
 
 // These tests cover the selection across the snapshot the auto-reset leaves

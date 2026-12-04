@@ -3,7 +3,7 @@ package dashboard
 import (
 	"testing"
 
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 // Task cr2: Enter used to do nothing in the Syscalls bubbles and treemap and

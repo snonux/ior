@@ -3,7 +3,7 @@ package flags
 import (
 	"testing"
 
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 // TestBuildTraceFilterEmptyConfigIsInactive locks the no-filter default: an

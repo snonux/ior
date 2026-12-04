@@ -7,9 +7,9 @@ import (
 
 	"golang.org/x/sys/unix"
 
-	"ior/internal/file"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // These tests cover the procfs mark of a name that was BUILT from a look at

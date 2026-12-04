@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	common "ior/internal/tui/common"
+	common "git.buetow.org/ior/internal/tui/common"
 )
 
 // noticeModel builds a dashboard sized to width x height with a pending filter

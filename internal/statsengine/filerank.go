@@ -5,8 +5,8 @@ import (
 	"container/heap"
 	"slices"
 
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 const fileRankTopNDefault = 20

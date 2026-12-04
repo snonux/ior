@@ -3,7 +3,7 @@ package statsengine
 import (
 	"time"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // defaultAggregateDrainPeriod is the aggregate drain period assumed until the

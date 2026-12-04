@@ -5,9 +5,9 @@ import (
 	"strconv"
 	"strings"
 
-	"ior/internal/globalfilter"
-	"ior/internal/globalfilter/parser"
-	common "ior/internal/tui/common"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter/parser"
+	common "git.buetow.org/ior/internal/tui/common"
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"

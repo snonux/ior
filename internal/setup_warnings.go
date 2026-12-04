@@ -5,7 +5,7 @@ import (
 	"strings"
 	"sync"
 
-	"ior/internal/textsafe"
+	"git.buetow.org/ior/internal/textsafe"
 )
 
 const (

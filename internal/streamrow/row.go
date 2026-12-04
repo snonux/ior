@@ -4,9 +4,9 @@ import (
 	"sync/atomic"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Row is the shared syscall stream row model used by live TUI views,

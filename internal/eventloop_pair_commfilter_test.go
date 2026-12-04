@@ -10,11 +10,11 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/flags"
-	"ior/internal/flamegraph"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // The -comm filter must hold for the path-carrying pair kinds (stat, access,

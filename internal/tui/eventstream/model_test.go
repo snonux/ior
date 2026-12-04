@@ -8,12 +8,12 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/globalfilter"
-	"ior/internal/globalfilter/presenter"
-	"ior/internal/tui/messages"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter/presenter"
+	"git.buetow.org/ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/types"
 
 	tea "charm.land/bubbletea/v2"
 )

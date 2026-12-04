@@ -4,9 +4,9 @@ import (
 	"slices"
 	"strings"
 
-	"ior/internal/flags"
-	"ior/internal/runtime"
-	"ior/internal/sampling"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/runtime"
+	"git.buetow.org/ior/internal/sampling"
 )
 
 // The trace-core side of marking a TUI Parquet recording (the R key) as

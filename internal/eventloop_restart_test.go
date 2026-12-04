@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // Tests for folding restart_syscall into the -516 row it resumes (task fs2,

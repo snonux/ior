@@ -4,10 +4,10 @@ import (
 	"syscall"
 	"testing"
 
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 	"golang.org/x/sys/unix"
-	"ior/internal/event"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
 )
 
 func TestHandlePerfOpenExitTracksReturnedFd(t *testing.T) {

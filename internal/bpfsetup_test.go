@@ -14,8 +14,8 @@ import (
 	bpf "github.com/aquasecurity/libbpfgo"
 	"golang.org/x/sys/unix"
 
-	"ior/internal/config"
-	"ior/internal/flags"
+	"git.buetow.org/ior/internal/config"
+	"git.buetow.org/ior/internal/flags"
 )
 
 // TestTidFilterTgid pins how the TID_FILTER_TGID BPF global is chosen: it

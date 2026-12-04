@@ -6,7 +6,7 @@ import (
 	"regexp"
 	"strconv"
 
-	"ior/internal/gatecmd"
+	"git.buetow.org/ior/internal/gatecmd"
 )
 
 // The lines of ior's end-of-run statistics that say what the kernel lost:

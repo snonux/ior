@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/flamegraph"
-	"ior/internal/gatecmd"
-	iorparquet "ior/internal/parquet"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/flamegraph"
+	"git.buetow.org/ior/internal/gatecmd"
+	iorparquet "git.buetow.org/ior/internal/parquet"
+	"git.buetow.org/ior/internal/types"
 )
 
 // TestShortfallIsExplainedOnlyByEnoughLossAndNoWrongRow: loss excuses rows

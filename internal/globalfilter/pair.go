@@ -1,7 +1,7 @@
 package globalfilter
 
 import (
-	"ior/internal/event"
+	"git.buetow.org/ior/internal/event"
 )
 
 // MatchPair is the package-level form of Filter.MatchPair, kept for callers

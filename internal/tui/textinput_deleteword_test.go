@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/probemanager"
-	"ior/internal/tui/probes"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/tui/probes"
 
 	tea "charm.land/bubbletea/v2"
 	"github.com/charmbracelet/x/ansi"

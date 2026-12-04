@@ -5,9 +5,9 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/streamrow"
-	common "ior/internal/tui/common"
-	"ior/internal/tui/eventstream"
+	"git.buetow.org/ior/internal/streamrow"
+	common "git.buetow.org/ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/eventstream"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"

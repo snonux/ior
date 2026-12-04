@@ -7,10 +7,10 @@ import (
 	"testing"
 	"unicode/utf8"
 
-	"ior/internal/event"
-	"ior/internal/streamrow"
-	"ior/internal/textsafe"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/streamrow"
+	"git.buetow.org/ior/internal/textsafe"
+	"git.buetow.org/ior/internal/types"
 
 	parquetgo "github.com/parquet-go/parquet-go"
 )

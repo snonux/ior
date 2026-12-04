@@ -22,8 +22,8 @@ import (
 	"github.com/magefile/mage/mg"
 	"github.com/magefile/mage/sh"
 
-	"ior/internal/gatecmd"
-	"ior/internal/generate"
+	"git.buetow.org/ior/internal/gatecmd"
+	"git.buetow.org/ior/internal/generate"
 )
 
 // Build-input and output paths used by the Mage targets. Exported names

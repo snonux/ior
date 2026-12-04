@@ -4,8 +4,8 @@ import (
 	"context"
 	"testing"
 
-	"ior/internal/flags"
-	"ior/internal/runtime"
+	"git.buetow.org/ior/internal/flags"
+	"git.buetow.org/ior/internal/runtime"
 )
 
 // TestTestFlamesStatsSurviveAReset is task xs2: in -testflames and

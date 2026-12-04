@@ -3,8 +3,8 @@ package pidpicker
 import (
 	"fmt"
 
-	common "ior/internal/tui/common"
-	"ior/internal/tui/messages"
+	common "git.buetow.org/ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/messages"
 
 	tea "charm.land/bubbletea/v2"
 )

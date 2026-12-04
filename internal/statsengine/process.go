@@ -5,7 +5,7 @@ import (
 	"slices"
 	"time"
 
-	"ior/internal/event"
+	"git.buetow.org/ior/internal/event"
 )
 
 const processRankTopNDefault = 20

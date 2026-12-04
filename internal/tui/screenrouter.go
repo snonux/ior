@@ -1,7 +1,7 @@
 package tui
 
 import (
-	"ior/internal/tui/pidpicker"
+	"git.buetow.org/ior/internal/tui/pidpicker"
 
 	tea "charm.land/bubbletea/v2"
 )

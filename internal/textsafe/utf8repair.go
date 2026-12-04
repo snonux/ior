@@ -4,7 +4,7 @@ import (
 	"strings"
 	"unicode/utf8"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // This file holds the UTF-8 repair for the traced free-form text that ior's

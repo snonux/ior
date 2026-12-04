@@ -1,8 +1,8 @@
 package eventstream
 
 import (
-	"ior/internal/globalfilter"
-	"ior/internal/globalfilter/parser"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter/parser"
 )
 
 // The filter types are aliases of the globalfilter contract: the stream tab

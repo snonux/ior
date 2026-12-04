@@ -8,7 +8,7 @@ import (
 	"sync"
 	"unsafe"
 
-	"ior/internal/probemanager"
+	"git.buetow.org/ior/internal/probemanager"
 )
 
 // The raw/fentry syscall dispatch PROTOTYPE of tasks 703 and g23: read and

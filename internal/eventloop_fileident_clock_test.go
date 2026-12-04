@@ -5,7 +5,7 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/file"
+	"git.buetow.org/ior/internal/file"
 )
 
 // Task 603, procfs read times that cannot be ordered against the records: the

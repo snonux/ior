@@ -10,11 +10,11 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"ior/internal/globalfilter"
-	"ior/internal/probemanager"
-	"ior/internal/tui/messages"
-	"ior/internal/tui/probes"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/tui/probes"
+	"git.buetow.org/ior/internal/types"
 )
 
 // selectionProbeManager is a probe manager whose state the test sets

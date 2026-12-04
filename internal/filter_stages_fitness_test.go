@@ -4,11 +4,11 @@ import (
 	"syscall"
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/globalfilter"
-	"ior/internal/streamrow"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/streamrow"
+	"git.buetow.org/ior/internal/types"
 )
 
 // TestAllFilterStagesAgreeOnRenameRows is the fitness test for the

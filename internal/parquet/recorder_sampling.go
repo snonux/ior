@@ -1,6 +1,6 @@
 package parquet
 
-import "ior/internal/sampling"
+import "git.buetow.org/ior/internal/sampling"
 
 // The sampling side of a recording that counts its own totals
 // (StartOptions.SamplingTally, used by the TUI's R recordings). Its rows are

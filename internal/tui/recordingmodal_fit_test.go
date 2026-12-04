@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
-	"ior/internal/globalfilter"
-	"ior/internal/probemanager"
-	"ior/internal/tui/probes"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/probemanager"
+	"git.buetow.org/ior/internal/tui/probes"
 
 	tea "charm.land/bubbletea/v2"
 	"charm.land/lipgloss/v2"

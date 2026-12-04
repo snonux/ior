@@ -8,9 +8,9 @@ import (
 
 	tea "charm.land/bubbletea/v2"
 
-	"ior/internal/statsengine"
-	common "ior/internal/tui/common"
-	"ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/statsengine"
+	common "git.buetow.org/ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/messages"
 )
 
 // gatedSource is a SnapshotSource whose Snapshot blocks until released, so a

@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"ior/internal/flags"
+	"git.buetow.org/ior/internal/flags"
 )
 
 // teardownRecorder records the order in which closeTraceInfra runs its

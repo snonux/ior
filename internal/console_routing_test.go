@@ -9,7 +9,7 @@ import (
 	"sync"
 	"testing"
 
-	"ior/internal/probemanager"
+	"git.buetow.org/ior/internal/probemanager"
 )
 
 // The event loop and BPF setup run while Bubble Tea owns the terminal (every

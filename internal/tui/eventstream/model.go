@@ -6,10 +6,10 @@ import (
 	"strconv"
 	"strings"
 
-	"ior/internal/globalfilter"
-	"ior/internal/globalfilter/presenter"
-	"ior/internal/tui/common"
-	"ior/internal/tui/messages"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/globalfilter/presenter"
+	"git.buetow.org/ior/internal/tui/common"
+	"git.buetow.org/ior/internal/tui/messages"
 
 	"charm.land/bubbles/v2/viewport"
 	tea "charm.land/bubbletea/v2"

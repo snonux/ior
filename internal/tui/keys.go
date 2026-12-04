@@ -1,6 +1,6 @@
 package tui
 
-import common "ior/internal/tui/common"
+import common "git.buetow.org/ior/internal/tui/common"
 
 // KeyMap groups all key bindings shared by TUI screens.
 type KeyMap = common.KeyMap

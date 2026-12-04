@@ -3,7 +3,7 @@ package tracepoints
 import (
 	"strings"
 
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/types"
 )
 
 // SyscallFamily returns the attach-time family of a bare syscall name (for

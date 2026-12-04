@@ -5,9 +5,9 @@ import (
 	"hash/maphash"
 	"slices"
 
-	"ior/internal/event"
-	"ior/internal/file"
-	"ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
+	"git.buetow.org/ior/internal/globalfilter"
 )
 
 // NoDirGroup is the Dir of the row collecting every file name without a

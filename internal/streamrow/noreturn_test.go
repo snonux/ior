@@ -3,9 +3,9 @@ package streamrow
 import (
 	"testing"
 
-	"ior/internal/event"
-	"ior/internal/globalfilter"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/globalfilter"
+	"git.buetow.org/ior/internal/types"
 )
 
 // TestNewCarriesNoReturn (task pr2): a noreturn row (exit, exit_group,

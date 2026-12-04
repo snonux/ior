@@ -11,8 +11,8 @@ import (
 	"syscall"
 	"time"
 
-	"ior/internal/event"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/types"
 )
 
 // resolveCommTimeout bounds how long each procfs lookup may make its caller

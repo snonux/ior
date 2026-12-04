@@ -5,8 +5,8 @@ import (
 	"testing"
 	"unicode"
 
-	"ior/internal/tui/common"
-	"ior/internal/types"
+	"git.buetow.org/ior/internal/tui/common"
+	"git.buetow.org/ior/internal/types"
 
 	"charm.land/lipgloss/v2"
 	"github.com/charmbracelet/x/ansi"
