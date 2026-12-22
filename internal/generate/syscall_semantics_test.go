@@ -2096,6 +2096,7 @@ func validatePathTargetStatus(name, body string) error {
 	for fragment, description := range map[string]string{
 		"struct __kernel_timespec ior_times[2] = {};": "two-element timespec buffer",
 		"if (ctx->args[2] != 0) {":                    "non-NULL timespec guard",
+
 		"if (bpf_probe_read_user(&ior_times, sizeof(ior_times), (void *)ctx->args[2]) < 0) {": "guarded full-array read",
 	} {
 		if strings.Count(body, fragment) != 1 {
