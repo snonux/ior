@@ -180,8 +180,8 @@ func TestOpenEventFlagsLeavesRegularOpenFlagsUnchanged(t *testing.T) {
 	} {
 		t.Run(traceID.String(), func(t *testing.T) {
 			ev := &types.OpenEvent{TraceId: traceID, Flags: want}
-			if got := openEventFlags(ev); got != want {
-				t.Fatalf("openEventFlags(%s) = %#x, want unchanged %#x", traceID, got, want)
+			if got := int32(event.RequestedOpenFlags(ev)); got != want {
+				t.Fatalf("RequestedOpenFlags(%s) = %#x, want unchanged %#x", traceID, got, want)
 			}
 		})
 	}

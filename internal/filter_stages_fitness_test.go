@@ -133,6 +133,23 @@ func TestAllFilterStagesAgreeOnRenameRows(t *testing.T) {
 	}
 }
 
+// TestRowsCarryThePairsOpenFlags checks that the Stream stage judges the flags
+// dimension as the pair checkpoint does, a failed open's requested flags and a
+// fileless row's unknown ones included.
+func TestRowsCarryThePairsOpenFlags(t *testing.T) {
+	ret := &types.RetEvent{TraceId: types.SYS_EXIT_READ}
+	for name, pair := range map[string]*event.Pair{
+		"read":        {EnterEv: &types.FdEvent{TraceId: types.SYS_ENTER_READ}, ExitEv: ret, File: file.NewFd(3, "/tmp/a", syscall.O_RDWR)},
+		"failed open": {EnterEv: &types.OpenEvent{TraceId: types.SYS_ENTER_OPENAT, Flags: syscall.O_RDWR}, ExitEv: ret, File: file.NewPathname([]byte("/tmp/a"))},
+		"no file":     {EnterEv: &types.NullEvent{TraceId: types.SYS_ENTER_SYNC}, ExitEv: ret},
+	} {
+		row := streamrow.New(1, pair)
+		if got, want := row.OpenFlagsValue(), pair.OpenFlags(); got != want {
+			t.Errorf("%s: row flags = %v, pair flags = %v", name, got, want)
+		}
+	}
+}
+
 // TestRenameRowCarriesItsOldName pins the Candidate plumbing that makes the
 // fitness test possible: streamrow.New must copy Pair.Oldname into the row's
 // OldFileValue, or the Stream stage would silently lose the alternate name

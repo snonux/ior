@@ -451,7 +451,7 @@ func TestValidateRunConfigRejectsParquetWithContentFilters(t *testing.T) {
 	if err == nil {
 		t.Fatalf("expected error for -parquet with content filters")
 	}
-	if err.Error() != "-parquet cannot be combined with content filters (-comm, -path, -tid)" {
+	if err.Error() != "-parquet cannot be combined with content filters (-comm, -path, -open-flags, -tid)" {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }
@@ -474,7 +474,7 @@ func TestValidateRunConfigRejectsParquetWithGlobalFilter(t *testing.T) {
 	if err == nil {
 		t.Fatalf("expected error for -parquet with global filter")
 	}
-	if err.Error() != "-parquet cannot be combined with content filters (-comm, -path, -tid)" {
+	if err.Error() != "-parquet cannot be combined with content filters (-comm, -path, -open-flags, -tid)" {
 		t.Fatalf("unexpected error: %v", err)
 	}
 }

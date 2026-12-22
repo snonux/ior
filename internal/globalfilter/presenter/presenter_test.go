@@ -3,8 +3,10 @@ package presenter_test
 import (
 	"reflect"
 	"strings"
+	"syscall"
 	"testing"
 
+	"git.buetow.org/ior/internal/file"
 	"git.buetow.org/ior/internal/globalfilter"
 	"git.buetow.org/ior/internal/globalfilter/presenter"
 )
@@ -91,6 +93,7 @@ func allDimensionsFilter() globalfilter.Filter {
 		Family:    &globalfilter.StringFilter{Pattern: "FS"},
 		Comm:      &globalfilter.StringFilter{Pattern: "nginx"},
 		File:      &globalfilter.StringFilter{Pattern: "/tmp/x"},
+		OpenFlags: &globalfilter.FlagsFilter{Require: file.Flags(syscall.O_WRONLY).Set(), Exclude: file.Flags(0).Set()},
 		PID:       &globalfilter.NumericFilter{Op: globalfilter.OpEq, Value: 1},
 		TID:       &globalfilter.NumericFilter{Op: globalfilter.OpNeq, Value: 2},
 		FD:        &globalfilter.NumericFilter{Op: globalfilter.OpEq, Value: -1},
@@ -104,17 +107,18 @@ func allDimensionsFilter() globalfilter.Filter {
 func TestDimensionSummaryCoversEveryDimension(t *testing.T) {
 	f := allDimensionsFilter()
 	want := map[presenter.Dimension]string{
-		presenter.DimSyscall: "syscall~read",
-		presenter.DimFamily:  "family~FS",
-		presenter.DimComm:    "comm~nginx",
-		presenter.DimFile:    "file~/tmp/x",
-		presenter.DimPID:     "pid=1",
-		presenter.DimTID:     "tid!=2",
-		presenter.DimFD:      "fd=-1",
-		presenter.DimLatency: "latency>=1.5µs",
-		presenter.DimGap:     "gap<0s",
-		presenter.DimBytes:   "bytes<=64",
-		presenter.DimRet:     "ret>-2",
+		presenter.DimSyscall:   "syscall~read",
+		presenter.DimFamily:    "family~FS",
+		presenter.DimComm:      "comm~nginx",
+		presenter.DimFile:      "file~/tmp/x",
+		presenter.DimOpenFlags: "flags=O_WRONLY,!O_RDONLY",
+		presenter.DimPID:       "pid=1",
+		presenter.DimTID:       "tid!=2",
+		presenter.DimFD:        "fd=-1",
+		presenter.DimLatency:   "latency>=1.5µs",
+		presenter.DimGap:       "gap<0s",
+		presenter.DimBytes:     "bytes<=64",
+		presenter.DimRet:       "ret>-2",
 	}
 	dims := presenter.Dimensions()
 	if len(dims) != len(want) {
@@ -127,7 +131,7 @@ func TestDimensionSummaryCoversEveryDimension(t *testing.T) {
 	}
 	// FilterSummary is the dimension tokens in canonical order.
 	joined := strings.Join([]string{
-		"syscall~read", "family~FS", "comm~nginx", "file~/tmp/x", "pid=1", "tid!=2",
+		"syscall~read", "family~FS", "comm~nginx", "file~/tmp/x", "flags=O_WRONLY,!O_RDONLY", "pid=1", "tid!=2",
 		"fd=-1", "latency>=1.5µs", "gap<0s", "bytes<=64", "ret>-2",
 	}, " ")
 	if got := presenter.FilterSummary(f); got != joined {
@@ -160,12 +164,13 @@ func TestDimensionSummaryEmptyAndSpecialValues(t *testing.T) {
 
 // TestDimensionsCoverEveryFilterField guards against a new globalfilter.Filter
 // predicate field silently missing from summaries and action labels: setting
-// any *StringFilter/*NumericFilter field alone must produce a token on exactly
+// any *StringFilter/*NumericFilter/*FlagsFilter field alone must produce a token on exactly
 // one dimension, every dimension must be reached by some field, and any other
 // field kind (besides the ErrorsOnly switch) fails the test until handled.
 func TestDimensionsCoverEveryFilterField(t *testing.T) {
 	stringType := reflect.TypeOf((*globalfilter.StringFilter)(nil))
 	numericType := reflect.TypeOf((*globalfilter.NumericFilter)(nil))
+	flagsType := reflect.TypeOf((*globalfilter.FlagsFilter)(nil))
 	filterType := reflect.TypeOf(globalfilter.Filter{})
 	covered := make(map[presenter.Dimension]string)
 
@@ -178,6 +183,8 @@ func TestDimensionsCoverEveryFilterField(t *testing.T) {
 			value.Set(reflect.ValueOf(&globalfilter.StringFilter{Pattern: "x"}))
 		case numericType:
 			value.Set(reflect.ValueOf(&globalfilter.NumericFilter{Op: globalfilter.OpEq, Value: 1}))
+		case flagsType:
+			value.Set(reflect.ValueOf(&globalfilter.FlagsFilter{Require: 1}))
 		default:
 			if field.Name == "ErrorsOnly" && field.Type.Kind() == reflect.Bool {
 				continue

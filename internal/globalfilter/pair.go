@@ -2,6 +2,7 @@ package globalfilter
 
 import (
 	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
 )
 
 // MatchPair is the package-level form of Filter.MatchPair, kept for callers
@@ -50,6 +51,13 @@ func (p pairCandidate) FileValue() string {
 		return ""
 	}
 	return p.pair.File.Name()
+}
+
+func (p pairCandidate) OpenFlagsValue() file.Flags {
+	if p.pair == nil {
+		return file.UnknownFlags
+	}
+	return p.pair.OpenFlags()
 }
 
 func (p pairCandidate) PIDValue() uint32 {

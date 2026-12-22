@@ -579,6 +579,31 @@ or `-tpsExclude <regex>`. Both take a comma-separated list of regexes; whitespac
 each regex and empty entries (for example a trailing comma) are ignored, and because the
 comma is the separator a regex cannot itself contain one.
 
+#### Open flags
+
+`-open-flags`, or the **Flags** field of the filter modal (`f`), selects by the `open(2)` flags
+of the file a syscall works on. It takes a comma-separated list of flag names; all of them
+must be set, and `!` excludes one. Case and the `O_` prefix are optional:
+
+```sh
+sudo ior -plain -open-flags O_WRONLY,O_CREAT
+sudo ior -plain -open-flags 'rdwr,!cloexec'
+```
+
+- The filter keeps every call on a matching file (`read`, `write`, `close`, ...), not only the
+  `open`. Add a syscall filter or `-trace-syscalls openat` to see just the opens.
+- Names mean what the `file` column of `-plain` prints: `O_RDONLY` is "opened read-only", and
+  `O_DSYNC` does not select `O_SYNC` files.
+- A failed open is judged by the flags it asked for, so `-open-flags O_EXCL` shows `EEXIST`.
+- Calls without open flags (`stat`, `unlink`, `nanosleep`, ...) never match, not even a filter
+  that only excludes.
+- The kernel forgets `O_CREAT`, `O_EXCL`, `O_NOCTTY` and `O_TRUNC` after the open. ior
+  remembers them for opens it traced, until the program reads the flags back with
+  `fcntl(F_GETFL)`; files opened before ior started never show them.
+- An unknown name, or flags that cannot occur together, is an error on the command line. The
+  modal marks such a value as ignored.
+- Like the other content filters, it cannot be combined with `-parquet`.
+
 ## Recording for offline analysis
 
 Choose an output according to the detail you need:

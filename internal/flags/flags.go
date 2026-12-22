@@ -16,6 +16,7 @@ import (
 	"git.buetow.org/ior/internal/collapse"
 	appconfig "git.buetow.org/ior/internal/config"
 	"git.buetow.org/ior/internal/csvlist"
+	"git.buetow.org/ior/internal/file"
 	"git.buetow.org/ior/internal/flamegraph"
 	"git.buetow.org/ior/internal/globalfilter"
 	"git.buetow.org/ior/internal/textsafe"
@@ -35,6 +36,9 @@ type Config struct {
 	CommFilter string
 	// PathFilter is a file-path substring filter applied at the CLI level.
 	PathFilter string
+	// OpenFlagsFilter (-open-flags) restricts rows to files opened with (or
+	// without) the given open(2) flags; nil means no filter.
+	OpenFlagsFilter *globalfilter.FlagsFilter
 	// PprofEnable turns on pprof profiling endpoints during the trace run.
 	PprofEnable bool
 	// Duration is the maximum tracing duration in seconds.
@@ -303,6 +307,11 @@ func registerFilterFlags(fs *flag.FlagSet, cfg *Config) {
 
 	fs.StringVar(&cfg.CommFilter, "comm", "", "Command to filter for")
 	fs.StringVar(&cfg.PathFilter, "path", "", "Path to filter for")
+	fs.Func("open-flags", "Comma separated open(2) flags the file must have been opened with; prefix a flag with ! to exclude it (for example O_WRONLY,O_CREAT or 'O_RDWR,!O_CLOEXEC'; valid: "+strings.Join(file.FlagNames(), ",")+")",
+		func(value string) (err error) {
+			cfg.OpenFlagsFilter, err = globalfilter.ParseFlagsFilter(value)
+			return err
+		})
 	fs.BoolVar(&cfg.PprofEnable, "pprof", false, "Enable profiling")
 }
 

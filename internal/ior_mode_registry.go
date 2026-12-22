@@ -247,7 +247,7 @@ func (h *headlessParquetModeHandler) selectors() []modeSelector {
 // event stream scoped at most by -pid.
 func (h *headlessParquetModeHandler) validate(cfg flags.Config) error {
 	if hasHeadlessParquetContentFilters(cfg) {
-		return errors.New("-parquet cannot be combined with content filters (-comm, -path, -tid)")
+		return errors.New("-parquet cannot be combined with content filters (-comm, -path, -open-flags, -tid)")
 	}
 	return nil
 }

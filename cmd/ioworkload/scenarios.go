@@ -19,6 +19,7 @@ var scenarios = map[string]func() error{
 	"open-duration-gap":             openDurationGap,
 	"open-enoent":                   openEnoent,
 	"open-rdonly-write":             openRdonlyWrite,
+	"open-flags-filter":             openFlagsFilter,
 	"open-pid-filter":               openPidFilter,
 	"readwrite-basic":               readwriteBasic,
 	"readwrite-pread":               readwritePread,

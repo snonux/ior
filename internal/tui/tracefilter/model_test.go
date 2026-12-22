@@ -3,8 +3,10 @@ package tracefilter
 import (
 	"reflect"
 	"strings"
+	"syscall"
 	"testing"
 
+	"git.buetow.org/ior/internal/file"
 	"git.buetow.org/ior/internal/globalfilter"
 
 	tea "charm.land/bubbletea/v2"
@@ -50,7 +52,7 @@ func TestModelEditAndBuildFilter(t *testing.T) {
 	model = model.Update(tea.KeyPressMsg{Code: []rune("read")[0], Text: string([]rune("read"))})
 	model = model.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
 
-	for model.activeField < 3 {
+	for model.activeField < int(fieldPID) {
 		model = model.Update(tea.KeyPressMsg{Code: []rune("j")[0], Text: string([]rune("j"))})
 	}
 	model = model.Update(tea.KeyPressMsg{Code: tea.KeyTab})
@@ -140,6 +142,7 @@ func fullyPopulatedFilter() globalfilter.Filter {
 		Family:     &globalfilter.StringFilter{Pattern: "Network"},
 		Comm:       &globalfilter.StringFilter{Pattern: "nginx"},
 		File:       &globalfilter.StringFilter{Pattern: "^/etc"},
+		OpenFlags:  &globalfilter.FlagsFilter{Require: file.Flags(syscall.O_WRONLY).Set()},
 		PID:        num(globalfilter.OpEq, 42),
 		TID:        num(globalfilter.OpGt, 43),
 		FD:         num(globalfilter.OpLt, 7),
@@ -264,6 +267,9 @@ func setFirstNonZero(t *testing.T, name string, s reflect.Value) {
 			return
 		case reflect.Int64:
 			f.SetInt(1)
+			return
+		case reflect.Uint32:
+			f.SetUint(1)
 			return
 		}
 	}
@@ -600,5 +606,32 @@ func TestModelNavigationIgnoresBracketedPaste(t *testing.T) {
 	model = model.Update(tea.KeyPressMsg{Code: tea.KeyEsc})
 	if comm := model.Filter().Comm; comm == nil || comm.Pattern != "keep" {
 		t.Fatalf("paste cleared the filter, got %+v", comm)
+	}
+}
+
+// TestModelOpenFlagsField types a flags filter, and checks that a misspelled
+// name is dropped on apply and reported in the field's row.
+func TestModelOpenFlagsField(t *testing.T) {
+	edit := func(value string) Model {
+		m := NewModel().Open(globalfilter.Filter{})
+		for m.activeField < int(fieldOpenFlags) {
+			m = m.Update(tea.KeyPressMsg{Code: 'j', Text: "j"})
+		}
+		m = m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+		m = m.Update(tea.PasteMsg{Content: value})
+		return m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+	}
+
+	m := edit("wronly,!cloexec").Update(tea.KeyPressMsg{Code: tea.KeyEsc})
+	if got := m.Filter().OpenFlags.String(); got != "O_WRONLY,!O_CLOEXEC" {
+		t.Fatalf("OpenFlags = %q", got)
+	}
+
+	m = edit("craet")
+	if view := m.View(100, 40); !strings.Contains(view, `(ignored: unknown open flag "craet")`) {
+		t.Fatalf("typo not reported:\n%s", view)
+	}
+	if got := m.Update(tea.KeyPressMsg{Code: tea.KeyEsc}).Filter().OpenFlags; got != nil {
+		t.Fatalf("typo applied as %v", got)
 	}
 }

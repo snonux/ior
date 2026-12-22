@@ -19,7 +19,7 @@ type Flags int32
 const linuxOLargefile = 0x8000
 
 var flagsToHumanCache sync.Map
-var unknownFlag = Flags(-1)
+var unknownFlag = UnknownFlags
 
 type flagName struct {
 	mask  int
@@ -102,8 +102,8 @@ func (f Flags) AppendTo(dst []byte) []byte {
 		return append(dst, "O_NONE"...)
 	}
 	sep := false
-	if int(f)&syscall.O_ACCMODE == syscall.O_RDONLY && int(f)&unix.O_PATH == 0 {
-		dst = append(dst, "O_RDONLY"...)
+	if f.isReadOnly() {
+		dst = append(dst, rdonlyName...)
 		sep = true
 	}
 

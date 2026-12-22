@@ -53,6 +53,15 @@ sudo ./ior -trace-syscalls openat,recvmsg,nanosleep -no-trace-kinds null
 `./ior -help` lists the valid values. In the TUI, `O` opens the probes dialog where you can
 attach or detach families and single syscalls while it runs.
 
+To narrow the trace, use `-pid`, `-tid`, `-comm`, `-path` or `-open-flags`:
+
+```sh
+sudo ./ior -open-flags O_WRONLY,O_CREAT      # files opened for writing with O_CREAT
+sudo ./ior -open-flags 'O_DIRECT,!O_CLOEXEC' # ! excludes a flag
+```
+
+In the TUI, `f` opens the filter modal with these and more fields.
+
 ## Save output
 
 | What | How | Result |

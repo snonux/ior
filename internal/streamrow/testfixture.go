@@ -1,5 +1,11 @@
 package streamrow
 
+import (
+	"syscall"
+
+	"git.buetow.org/ior/internal/file"
+)
+
 // SeedTestStreamData fills a RingBuffer with deterministic synthetic stream
 // rows. It is shipped in the production binary so the TUI test-stream mode has
 // stable content for rows/filter/search/select/export validation. The data
@@ -66,12 +72,27 @@ func newTestStreamRow(seq, timeNs uint64, spec testStreamSpec) Row {
 		TID:        tid,
 		FileName:   spec.fileName,
 		OldName:    spec.oldName,
+		OpenFlags:  testStreamOpenFlags(spec),
 		DurationNs: spec.durationNs,
 		GapNs:      spec.gapNs,
 		Bytes:      spec.bytes,
 		RetVal:     spec.retVal,
 		IsError:    spec.isError,
 		FD:         fd,
+	}
+}
+
+// testStreamOpenFlags returns plausible open flags for a row, so the flags
+// filter has something to select: files that are written were opened for
+// appending, other files read-only, and rows without a file have none.
+func testStreamOpenFlags(spec testStreamSpec) file.Flags {
+	switch {
+	case spec.fileName == "" || spec.oldName != "":
+		return file.UnknownFlags
+	case spec.syscall == "write" || spec.syscall == "writev" || spec.syscall == "fsync":
+		return file.Flags(syscall.O_WRONLY | syscall.O_CREAT | syscall.O_APPEND | syscall.O_CLOEXEC)
+	default:
+		return file.Flags(syscall.O_RDONLY | syscall.O_CLOEXEC)
 	}
 }
 

@@ -506,3 +506,60 @@ func openDurationGap() error {
 	}
 	return nil
 }
+
+// openFlagsFilter gives the -open-flags filter files to tell apart: one opened
+// for writing with O_CREAT|O_CLOEXEC, one read back without O_CLOEXEC, an open
+// that fails on O_EXCL, and a creat(2), which has no flags argument at all.
+func openFlagsFilter() error {
+	dir, cleanup, err := makeTempDir("open-flags-filter")
+	if err != nil {
+		return err
+	}
+	defer cleanup()
+
+	written := filepath.Join(dir, "flags-written.txt")
+	fd, err := syscall.Open(written, syscall.O_WRONLY|syscall.O_CREAT|syscall.O_CLOEXEC, 0o644)
+	if err != nil {
+		return fmt.Errorf("open for writing: %w", err)
+	}
+	if _, err := syscall.Write(fd, []byte("flags")); err != nil {
+		return fmt.Errorf("write: %w", err)
+	}
+	if err := syscall.Close(fd); err != nil {
+		return fmt.Errorf("close written: %w", err)
+	}
+
+	readable := filepath.Join(dir, "flags-read.txt")
+	if err := os.Symlink(written, readable); err != nil {
+		return fmt.Errorf("symlink: %w", err)
+	}
+	fd, err = syscall.Open(readable, syscall.O_RDONLY, 0)
+	if err != nil {
+		return fmt.Errorf("open for reading: %w", err)
+	}
+	if _, err := syscall.Read(fd, make([]byte, 16)); err != nil {
+		return fmt.Errorf("read: %w", err)
+	}
+	if err := syscall.Close(fd); err != nil {
+		return fmt.Errorf("close read: %w", err)
+	}
+
+	exclusive := filepath.Join(dir, "flags-exclusive.txt")
+	if err := os.Symlink(written, exclusive); err != nil {
+		return fmt.Errorf("symlink: %w", err)
+	}
+	if _, err := syscall.Open(exclusive, syscall.O_RDWR|syscall.O_CREAT|syscall.O_EXCL, 0o644); !errors.Is(err, syscall.EEXIST) {
+		return fmt.Errorf("exclusive open: got %v, want EEXIST", err)
+	}
+
+	created, err := syscall.BytePtrFromString(filepath.Join(dir, "flags-creat.txt"))
+	if err != nil {
+		return fmt.Errorf("path bytes: %w", err)
+	}
+	rawFD, _, errno := syscall.Syscall(syscall.SYS_CREAT, uintptr(unsafe.Pointer(created)), 0o644, 0)
+	runtime.KeepAlive(created)
+	if errno != 0 {
+		return fmt.Errorf("creat: %w", errno)
+	}
+	return syscall.Close(int(rawFD))
+}

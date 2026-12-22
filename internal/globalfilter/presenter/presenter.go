@@ -77,6 +77,16 @@ func numericToken(name string, nf *globalfilter.NumericFilter, duration bool) st
 	return name + CompareOpSymbol(nf.Op) + value
 }
 
+// flagsToken returns the "name=O_CREAT,!O_CLOEXEC" token for ff, or "" when ff
+// constrains nothing.
+func flagsToken(name string, ff *globalfilter.FlagsFilter) string {
+	value := ff.String()
+	if value == "" {
+		return ""
+	}
+	return name + "=" + value
+}
+
 // Dimension identifies one filter predicate of a globalfilter.Filter for
 // labelling. The declaration order is the canonical display order used by
 // FilterSummary and by change labels built from DimensionSummary.
@@ -88,6 +98,7 @@ const (
 	DimFamily
 	DimComm
 	DimFile
+	DimOpenFlags
 	DimPID
 	DimTID
 	DimFD
@@ -103,7 +114,7 @@ const dimensionCount = int(DimRet) + 1
 // dimensionOrder is the canonical display order, kept as a fixed array so
 // ranging over it (directly or via Dimensions) never allocates.
 var dimensionOrder = [dimensionCount]Dimension{
-	DimSyscall, DimFamily, DimComm, DimFile,
+	DimSyscall, DimFamily, DimComm, DimFile, DimOpenFlags,
 	DimPID, DimTID, DimFD, DimLatency, DimGap, DimBytes, DimRet,
 }
 
@@ -126,6 +137,8 @@ func (d Dimension) Name() string {
 		return "comm"
 	case DimFile:
 		return "file"
+	case DimOpenFlags:
+		return "flags"
 	case DimPID:
 		return "pid"
 	case DimTID:
@@ -160,6 +173,8 @@ func DimensionSummary(f globalfilter.Filter, d Dimension) string {
 		return stringToken(d.Name(), f.Comm)
 	case DimFile:
 		return stringToken(d.Name(), f.File)
+	case DimOpenFlags:
+		return flagsToken(d.Name(), f.OpenFlags)
 	case DimPID:
 		return numericToken(d.Name(), f.PID, false)
 	case DimTID:
@@ -184,7 +199,7 @@ func DimensionSummary(f globalfilter.Filter, d Dimension) string {
 // predicates are set. This is the canonical presentation of a Filter value
 // for status bars and log messages.
 func FilterSummary(f globalfilter.Filter) string {
-	parts := make([]string, 0, 12)
+	parts := make([]string, 0, dimensionCount+1)
 	if f.ErrorsOnly {
 		parts = append(parts, "errors")
 	}

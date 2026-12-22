@@ -3,6 +3,8 @@ package globalfilter
 import (
 	"math"
 	"testing"
+
+	"git.buetow.org/ior/internal/file"
 )
 
 type sampleCandidate struct {
@@ -20,22 +22,24 @@ type sampleCandidate struct {
 	isError bool
 	// noReturn models a noreturn row (exit, exit_group, rt_sigreturn).
 	noReturn bool
+	flags    file.Flags
 }
 
-func (s sampleCandidate) SyscallValue() string { return s.syscall }
-func (s sampleCandidate) FamilyValue() string  { return s.family }
-func (s sampleCandidate) CommValue() string    { return s.comm }
-func (s sampleCandidate) FileValue() string    { return s.file }
-func (s sampleCandidate) OldFileValue() string { return "" }
-func (s sampleCandidate) PIDValue() uint32     { return s.pid }
-func (s sampleCandidate) TIDValue() uint32     { return s.tid }
-func (s sampleCandidate) FDValue() int32       { return s.fd }
-func (s sampleCandidate) LatencyValue() uint64 { return s.latency }
-func (s sampleCandidate) GapValue() uint64     { return s.gap }
-func (s sampleCandidate) BytesValue() uint64   { return s.bytes }
-func (s sampleCandidate) ReturnValue() int64   { return s.ret }
-func (s sampleCandidate) ErrorValue() bool     { return s.isError }
-func (s sampleCandidate) NoReturnValue() bool  { return s.noReturn }
+func (s sampleCandidate) SyscallValue() string       { return s.syscall }
+func (s sampleCandidate) FamilyValue() string        { return s.family }
+func (s sampleCandidate) CommValue() string          { return s.comm }
+func (s sampleCandidate) FileValue() string          { return s.file }
+func (s sampleCandidate) OldFileValue() string       { return "" }
+func (s sampleCandidate) OpenFlagsValue() file.Flags { return s.flags }
+func (s sampleCandidate) PIDValue() uint32           { return s.pid }
+func (s sampleCandidate) TIDValue() uint32           { return s.tid }
+func (s sampleCandidate) FDValue() int32             { return s.fd }
+func (s sampleCandidate) LatencyValue() uint64       { return s.latency }
+func (s sampleCandidate) GapValue() uint64           { return s.gap }
+func (s sampleCandidate) BytesValue() uint64         { return s.bytes }
+func (s sampleCandidate) ReturnValue() int64         { return s.ret }
+func (s sampleCandidate) ErrorValue() bool           { return s.isError }
+func (s sampleCandidate) NoReturnValue() bool        { return s.noReturn }
 
 func testCandidate() sampleCandidate {
 	return sampleCandidate{

@@ -134,7 +134,7 @@ func (e *eventLoop) handleOpenExit(ep *event.Pair, openEv *types.OpenEvent) bool
 		openEventAllowsEmptyPath(openEv, !event.IsErrnoRet(retEvent.Ret)))
 	ep.Comm = comm
 	if fd, ok := fdFromRet(retEvent.Ret); ok {
-		fdFile := fdFileNamedAs(fd, filename, openEventFlags(openEv))
+		fdFile := fdFileNamedAs(fd, filename, int32(event.RequestedOpenFlags(openEv)))
 		e.fdState().identifyOpened(fdFile, retEvent)
 		e.fdState().set(fd, openEv.Pid, fdFile)
 		ep.File = fdFile
@@ -156,19 +156,6 @@ func (e *eventLoop) handleOpenExit(ep *event.Pair, openEv *types.OpenEvent) bool
 	// checked. A concrete dirfd-relative path deferred that dimension until
 	// this checkpoint, where ep.File carries the resolved value.
 	return e.finishPair(ep)
-}
-
-func openEventFlags(openEv *types.OpenEvent) int32 {
-	switch openEv.GetTraceId() {
-	case types.SYS_ENTER_OPEN_TREE, types.SYS_ENTER_OPEN_TREE_ATTR:
-		flags := int32(unix.O_PATH)
-		if openEv.Flags&int32(unix.OPEN_TREE_CLOEXEC) != 0 {
-			flags |= syscall.O_CLOEXEC
-		}
-		return flags
-	default:
-		return openEv.Flags
-	}
 }
 
 func (e *eventLoop) handleExecExit(ep *event.Pair, execEv *types.ExecEvent) bool {
@@ -311,8 +298,7 @@ func (e *eventLoop) handlePathExit(ep *event.Pair, pathEv *types.PathEvent) bool
 		// creat(pathname, mode) == open(pathname, O_CREAT|O_WRONLY|O_TRUNC,
 		// mode): on success it returns a new fd, so register the fd->path
 		// mapping just like handleOpenExit does for open/openat/openat2.
-		if !e.attachPathExitFd(ep, pathEv, pathname, "creat",
-			syscall.O_CREAT|syscall.O_WRONLY|syscall.O_TRUNC) {
+		if !e.attachPathExitFd(ep, pathEv, pathname, "creat", int32(event.CreatFlags)) {
 			return false
 		}
 	default:
