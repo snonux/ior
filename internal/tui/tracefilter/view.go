@@ -19,6 +19,7 @@ const (
 	// the one form whose meaning is not the obvious anchored substring.
 	filterStringsNote = "strings: substring by default, use ^prefix, suffix$ (any case), or ^exact$ (case-sensitive)"
 	filterDirNote     = "         ^dir/* = files directly in dir (case-sensitive, no subdirs)"
+	filterFlagsNote   = "flags:   open(2) flags that must all be set, ! excludes (O_WRONLY,!O_CLOEXEC)"
 
 	// filterBoxWidth and filterMinBoxWidth are the preferred box width and
 	// the narrowest it shrinks to while the view has room
@@ -94,7 +95,7 @@ func (m Model) inputWidth(width int) int {
 // wide on a 20-column one, so the terminal scrolled (task rz2). Now the box
 // is at most the view's width (every line cut to it, the help and the notes
 // wrapped at spaces) and sheds, in order (filterLayouts): its vertical
-// padding, the two string-matching notes, the blank line above the help, the
+// padding, the open-flags note, the two string-matching notes, the blank line above the help, the
 // help's wrapping (then whole " • " segments on one line), the title and the
 // Family line, and then field rows, keeping a window of rows centred on the
 // active field above the key hint inside a whole border down to four rows.
@@ -168,11 +169,14 @@ func (m Model) filterLayouts(rows []string, text int) []common.ModalLayout {
 	}
 	help := common.FitWrapped(filterHelp, text)
 	notes := append(common.FitWrapped(filterStringsNote, text), common.FitWrapped(filterDirNote, text)...)
+	flagsNote := common.FitWrapped(filterFlagsNote, text)
 	hint := common.FitHint(filterHelp, text)
 	join := func(parts ...[]string) []string { return joinParts(parts) }
 	title, blank := []string{filterTitle}, []string{""}
 	full := join(title, fields, blank, help, notes)
 	layouts := []common.ModalLayout{
+		{Lines: join(full, flagsNote), VPad: true},
+		{Lines: join(full, flagsNote)},
 		{Lines: full, VPad: true},
 		{Lines: full},
 		{Lines: join(title, fields, blank, help)},

@@ -129,6 +129,7 @@ func TestAggregateDrainerUnsupportedDimensionsGateOff(t *testing.T) {
 		{name: "latency", filter: globalfilter.Filter{Syscall: futex, LatencyNs: &globalfilter.NumericFilter{Op: globalfilter.OpGt, Value: 1}}},
 		{name: "gap", filter: globalfilter.Filter{Syscall: futex, GapNs: &globalfilter.NumericFilter{Op: globalfilter.OpGt, Value: 1}}},
 		{name: "bytes", filter: globalfilter.Filter{Syscall: futex, Bytes: &globalfilter.NumericFilter{Op: globalfilter.OpGt, Value: 1}}},
+		{name: "open flags", filter: globalfilter.Filter{Syscall: futex, OpenFlags: &globalfilter.FlagsFilter{Require: 1}}},
 		{name: "retval", filter: globalfilter.Filter{Syscall: futex, RetVal: &globalfilter.NumericFilter{Op: globalfilter.OpLt, Value: 0}}},
 	}
 	for _, tt := range tests {

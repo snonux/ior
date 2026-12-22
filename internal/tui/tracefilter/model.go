@@ -19,6 +19,7 @@ const (
 	fieldSyscall fieldKey = iota
 	fieldComm
 	fieldFile
+	fieldOpenFlags
 	fieldPID
 	fieldTID
 	fieldFD
@@ -292,6 +293,12 @@ func (m Model) renderField(field filterField, active bool) string {
 	value := common.Sanitize(field.value)
 	if active && m.editing {
 		value = m.textInput.View()
+	} else if field.fieldKey == fieldOpenFlags {
+		// A mistyped flag name is dropped on apply like any unparsable
+		// value; say so, because unlike a number it is easy to misspell.
+		if _, err := globalfilter.ParseFlagsFilter(field.value); err != nil {
+			value = "(ignored: " + common.Sanitize(err.Error()) + ")"
+		}
 	}
 	if field.fieldKey == fieldLatency || field.fieldKey == fieldGap || m.isNumericFieldByKey(field.fieldKey) {
 		return fmt.Sprintf("%-8s [%2s] %s", field.label+":", compareOpLabels[field.opIndex], value)
@@ -358,6 +365,8 @@ func applyFieldToFilter(field filterField, value string, out *globalfilter.Filte
 		out.Comm = stringFilterOrNil(value)
 	case fieldFile:
 		out.File = stringFilterOrNil(value)
+	case fieldOpenFlags:
+		out.OpenFlags, _ = globalfilter.ParseFlagsFilter(value)
 	case fieldPID:
 		out.PID, _ = parseNumericFilter(value, field.opIndex, false)
 	case fieldTID:
@@ -421,6 +430,7 @@ func applyFilterToFields(fields []filterField, filter globalfilter.Filter) {
 	setStringField(fields, fieldSyscall, filter.Syscall)
 	setStringField(fields, fieldComm, filter.Comm)
 	setStringField(fields, fieldFile, filter.File)
+	fields[fieldOpenFlags].value = filter.OpenFlags.String()
 	setNumericField(fields, fieldPID, filter.PID, false)
 	setNumericField(fields, fieldTID, filter.TID, false)
 	setNumericField(fields, fieldFD, filter.FD, false)
@@ -497,6 +507,7 @@ func defaultFilterFields() []filterField {
 		{label: "Syscall", fieldKey: fieldSyscall},
 		{label: "Comm", fieldKey: fieldComm},
 		{label: "File", fieldKey: fieldFile},
+		{label: "Flags", fieldKey: fieldOpenFlags},
 		{label: "PID", fieldKey: fieldPID},
 		{label: "TID", fieldKey: fieldTID},
 		{label: "FD", fieldKey: fieldFD},

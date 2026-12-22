@@ -5,6 +5,7 @@ import (
 	"time"
 
 	"git.buetow.org/ior/internal/event"
+	"git.buetow.org/ior/internal/file"
 	"git.buetow.org/ior/internal/globalfilter"
 	"git.buetow.org/ior/internal/types"
 )
@@ -27,7 +28,10 @@ type Row struct {
 	// NoFile is true when the source pair had no file at all (pair.File == nil).
 	// FileValue and the stream tab's Enter-to-filter read it, so the global
 	// filter judges the row exactly as it judges the live pair (task zp2).
-	NoFile     bool
+	NoFile bool
+	// OpenFlags are the open flags the row is filtered by
+	// (event.Pair.OpenFlags): its file's, or those a failed open asked for.
+	OpenFlags  file.Flags
 	DurationNs uint64
 	GapNs      uint64
 	Bytes      uint64
@@ -130,6 +134,11 @@ func (r *Row) FileValue() string {
 // legitimate `-path` value instead of each caller deciding.
 func (r *Row) OldFileValue() string {
 	return r.OldName
+}
+
+// OpenFlagsValue reports the open flags of the row's file.
+func (r *Row) OpenFlagsValue() file.Flags {
+	return r.OpenFlags
 }
 
 // PIDValue reports the process (tgid) id.
@@ -248,6 +257,7 @@ func baseRow(seq uint64, pair *event.Pair) Row {
 		TID:               pair.EnterEv.GetTid(),
 		FileName:          pair.FileName(),
 		NoFile:            pair.File == nil,
+		OpenFlags:         pair.OpenFlags(),
 		DurationNs:        pair.Duration,
 		NoReturn:          pair.NoReturn,
 		Restarts:          pair.Restarts,
@@ -281,15 +291,16 @@ var _ globalfilter.Candidate = (*Row)(nil)
 func NewWarning(seq uint64, message string) Row {
 	now := uint64(time.Now().UnixNano())
 	return Row{
-		Seq:      seq,
-		TimeNs:   now,
-		Syscall:  "warning",
-		Family:   string(types.FamilyMisc),
-		Comm:     "ior",
-		FileName: message,
-		FD:       UnknownFD,
-		RetVal:   -1,
-		IsError:  true,
+		Seq:       seq,
+		TimeNs:    now,
+		Syscall:   "warning",
+		Family:    string(types.FamilyMisc),
+		Comm:      "ior",
+		FileName:  message,
+		OpenFlags: file.UnknownFlags,
+		FD:        UnknownFD,
+		RetVal:    -1,
+		IsError:   true,
 		// IsWarning is what data outputs key on; the "warning" syscall name
 		// is only display text.
 		IsWarning: true,

@@ -36,6 +36,8 @@ func setNonZero(t *testing.T, name string, field reflect.Value, seed int64) {
 		field.SetString(string(rune('a' + seed)))
 	case reflect.Int, reflect.Int64:
 		field.SetInt(seed)
+	case reflect.Uint32:
+		field.SetUint(uint64(seed))
 	case reflect.Bool:
 		field.SetBool(seed%2 == 1)
 	default:

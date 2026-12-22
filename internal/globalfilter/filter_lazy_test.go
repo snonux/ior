@@ -3,6 +3,8 @@ package globalfilter
 import (
 	"slices"
 	"testing"
+
+	"git.buetow.org/ior/internal/file"
 )
 
 // recordingCandidate is a Candidate that records which accessors Matches
@@ -38,6 +40,11 @@ func (r recordingCandidate) FileValue() string {
 func (r recordingCandidate) OldFileValue() string {
 	r.record("OldFile")
 	return r.sampleCandidate.OldFileValue()
+}
+
+func (r recordingCandidate) OpenFlagsValue() file.Flags {
+	r.record("OpenFlags")
+	return r.sampleCandidate.OpenFlagsValue()
 }
 
 func (r recordingCandidate) PIDValue() uint32 {
@@ -99,6 +106,7 @@ func TestMatchesEvaluatesOnlyConfiguredDimensions(t *testing.T) {
 		{name: "zero filter", filter: Filter{}, want: true, wantCalls: nil},
 		{name: "family only", filter: Filter{Family: &StringFilter{Pattern: "fs"}}, want: true, wantCalls: []string{"Family"}},
 		{name: "family only mismatch", filter: Filter{Family: &StringFilter{Pattern: "network"}}, want: false, wantCalls: []string{"Family"}},
+		{name: "open flags only", filter: Filter{OpenFlags: &FlagsFilter{Require: file.Flags(0).Set()}}, want: true, wantCalls: []string{"OpenFlags"}},
 		{name: "errors only", filter: Filter{ErrorsOnly: true}, want: true, wantCalls: []string{"Error"}},
 		{name: "pid only", filter: Filter{PID: &NumericFilter{Op: OpEq, Value: 1234}}, want: true, wantCalls: []string{"PID"}},
 		{name: "retval only", filter: Filter{RetVal: &NumericFilter{Op: OpGte, Value: 0}}, want: false, wantCalls: []string{"NoReturn", "Return"}},

@@ -346,11 +346,13 @@ func payloadSplitFilters() map[string]globalfilter.Filter {
 // rowNonZeroFields renders a row like %+v does ({Name:value Name:value}, in
 // declaration order) but skips zero-valued fields, so the golden does not
 // depend on the set of Row fields that happen to be zero in this scenario.
+// OpenFlags, added after the goldens were captured, is left out: each line
+// already prints the pair's flags on its own ("flags=").
 func rowNonZeroFields(row streamrow.Row) string {
 	v := reflect.ValueOf(row)
 	parts := make([]string, 0, v.NumField())
 	for i := 0; i < v.NumField(); i++ {
-		if v.Field(i).IsZero() {
+		if v.Field(i).IsZero() || v.Type().Field(i).Name == "OpenFlags" {
 			continue
 		}
 		parts = append(parts, fmt.Sprintf("%s:%v", v.Type().Field(i).Name, v.Field(i).Interface()))

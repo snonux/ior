@@ -108,6 +108,7 @@ func isHeadlessParquetMode(cfg flags.Config) bool {
 func hasHeadlessParquetContentFilters(cfg flags.Config) bool {
 	return cfg.CommFilter != "" ||
 		cfg.PathFilter != "" ||
+		cfg.OpenFlagsFilter != nil ||
 		cfg.TidFilter > 0 ||
 		cfg.GlobalFilter.IsActive()
 }
@@ -120,6 +121,7 @@ func headlessParquetTraceConfig(cfg flags.Config) flags.Config {
 	out.FlamegraphOutput = false
 	out.CommFilter = ""
 	out.PathFilter = ""
+	out.OpenFlagsFilter = nil
 	out.TidFilter = -1
 	out.GlobalFilter = globalfilter.Filter{}
 	return out

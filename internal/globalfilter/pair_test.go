@@ -215,20 +215,21 @@ type stubCandidate struct {
 	latency uint64
 }
 
-func (c stubCandidate) SyscallValue() string { return c.syscall }
-func (c stubCandidate) FamilyValue() string  { return "FS" }
-func (c stubCandidate) CommValue() string    { return "mv" }
-func (c stubCandidate) FileValue() string    { return c.file }
-func (c stubCandidate) OldFileValue() string { return c.oldFile }
-func (c stubCandidate) PIDValue() uint32     { return 1 }
-func (c stubCandidate) TIDValue() uint32     { return 1 }
-func (c stubCandidate) FDValue() int32       { return -1 }
-func (c stubCandidate) LatencyValue() uint64 { return c.latency }
-func (c stubCandidate) GapValue() uint64     { return 0 }
-func (c stubCandidate) BytesValue() uint64   { return 0 }
-func (c stubCandidate) ReturnValue() int64   { return 0 }
-func (c stubCandidate) ErrorValue() bool     { return false }
-func (c stubCandidate) NoReturnValue() bool  { return false }
+func (c stubCandidate) SyscallValue() string       { return c.syscall }
+func (c stubCandidate) FamilyValue() string        { return "FS" }
+func (c stubCandidate) CommValue() string          { return "mv" }
+func (c stubCandidate) FileValue() string          { return c.file }
+func (c stubCandidate) OldFileValue() string       { return c.oldFile }
+func (c stubCandidate) OpenFlagsValue() file.Flags { return file.UnknownFlags }
+func (c stubCandidate) PIDValue() uint32           { return 1 }
+func (c stubCandidate) TIDValue() uint32           { return 1 }
+func (c stubCandidate) FDValue() int32             { return -1 }
+func (c stubCandidate) LatencyValue() uint64       { return c.latency }
+func (c stubCandidate) GapValue() uint64           { return 0 }
+func (c stubCandidate) BytesValue() uint64         { return 0 }
+func (c stubCandidate) ReturnValue() int64         { return 0 }
+func (c stubCandidate) ErrorValue() bool           { return false }
+func (c stubCandidate) NoReturnValue() bool        { return false }
 
 // TestMatchesSeesTheCandidateOldName is the Candidate-level counterpart of
 // TestMatchPairSeesTheRenameOldname. The Stream tab and its CSV export filter

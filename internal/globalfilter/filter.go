@@ -2,6 +2,8 @@ package globalfilter
 
 import (
 	"strings"
+
+	"git.buetow.org/ior/internal/file"
 )
 
 // CompareOp is the comparison a NumericFilter applies between a candidate
@@ -100,6 +102,9 @@ type Candidate interface {
 	// re-widen the rule on its own (the raw kernel-side counterpart is
 	// MatchNameEvent, which reads oldname/newname straight from the payload).
 	OldFileValue() string
+	// OpenFlagsValue reports the open flags of the candidate's file, or those a
+	// failed open asked for; file.UnknownFlags when there are none.
+	OpenFlagsValue() file.Flags
 	PIDValue() uint32
 	TIDValue() uint32
 	FDValue() int32
@@ -131,6 +136,8 @@ type Filter struct {
 	Comm *StringFilter
 	// File filters events by the file path involved in the syscall.
 	File *StringFilter
+	// OpenFlags filters events by the open(2) flags of the file involved.
+	OpenFlags *FlagsFilter
 	// PID filters events by process ID using a numeric comparison.
 	PID *NumericFilter
 	// TID filters events by thread ID using a numeric comparison.
@@ -157,6 +164,7 @@ func (f Filter) Clone() Filter {
 	out.Family = cloneFilter(f.Family)
 	out.Comm = cloneFilter(f.Comm)
 	out.File = cloneFilter(f.File)
+	out.OpenFlags = cloneFilter(f.OpenFlags)
 	out.PID = cloneFilter(f.PID)
 	out.TID = cloneFilter(f.TID)
 	out.FD = cloneFilter(f.FD)
@@ -174,6 +182,7 @@ func (f Filter) Equal(other Filter) bool {
 		sameFilter(f.Family, other.Family) &&
 		sameFilter(f.Comm, other.Comm) &&
 		sameFilter(f.File, other.File) &&
+		sameFilter(f.OpenFlags, other.OpenFlags) &&
 		sameFilter(f.PID, other.PID) &&
 		sameFilter(f.TID, other.TID) &&
 		sameFilter(f.FD, other.FD) &&
@@ -195,7 +204,7 @@ func (f Filter) Equal(other Filter) bool {
 // loop entirely when IsActive reports false.
 //
 // Matches (like IsActive) has a pointer receiver although Filter is otherwise
-// used by value: Filter is 12 words, and a value receiver copied it on every
+// used by value: Filter is 13 words, and a value receiver copied it on every
 // call, i.e. once per buffered row per stream tick. Callers hold their own
 // copy of the filter (the stream model, the export, the ingest check), so the
 // pointer never aliases a filter that is swapped concurrently. A nil *Filter
@@ -210,7 +219,9 @@ func (f *Filter) Matches(candidate Candidate) bool {
 	if f.ErrorsOnly && !candidate.ErrorValue() {
 		return false
 	}
-	return f.matchesStrings(candidate) && f.matchesNumerics(candidate)
+	return f.matchesStrings(candidate) &&
+		(f.OpenFlags == nil || f.OpenFlags.matches(candidate.OpenFlagsValue())) &&
+		f.matchesNumerics(candidate)
 }
 
 // matchesStrings applies the string dimensions (syscall, family, comm, file).
@@ -312,7 +323,7 @@ func (f *Filter) IsActive() bool {
 	if f == nil {
 		return false
 	}
-	if f.ErrorsOnly {
+	if f.ErrorsOnly || f.OpenFlags.isActive() {
 		return true
 	}
 	for _, sf := range []*StringFilter{f.Syscall, f.Family, f.Comm, f.File} {

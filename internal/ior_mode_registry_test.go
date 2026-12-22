@@ -231,7 +231,7 @@ func TestModeRegistryAcceptsEachSingleMode(t *testing.T) {
 func TestModeRegistryChecksOwnConstraintsAfterExclusivity(t *testing.T) {
 	cfg := flags.Config{ParquetPath: "trace.parquet", TidFilter: 7}
 	err := dispatchRunWithDeps(cfg, failingDeps(t))
-	if err == nil || err.Error() != "-parquet cannot be combined with content filters (-comm, -path, -tid)" {
+	if err == nil || err.Error() != "-parquet cannot be combined with content filters (-comm, -path, -open-flags, -tid)" {
 		t.Fatalf("error = %v, want content-filter rejection", err)
 	}
 

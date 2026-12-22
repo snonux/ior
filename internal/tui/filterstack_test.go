@@ -15,6 +15,7 @@ func TestGlobalFilterActionLabelUsesPresenterTokens(t *testing.T) {
 		Family:    &globalfilter.StringFilter{Pattern: "FS"},
 		Comm:      &globalfilter.StringFilter{Pattern: "a b~c"},
 		File:      &globalfilter.StringFilter{Pattern: "/tmp/x y"},
+		OpenFlags: &globalfilter.FlagsFilter{Require: 1},
 		PID:       &globalfilter.NumericFilter{Op: globalfilter.OpEq, Value: 1},
 		TID:       &globalfilter.NumericFilter{Op: globalfilter.OpEq, Value: 2},
 		FD:        &globalfilter.NumericFilter{Op: globalfilter.OpEq, Value: -1},
@@ -52,6 +53,8 @@ func onlyDimension(src globalfilter.Filter, d presenter.Dimension) globalfilter.
 		out.Comm = src.Comm
 	case presenter.DimFile:
 		out.File = src.File
+	case presenter.DimOpenFlags:
+		out.OpenFlags = src.OpenFlags
 	case presenter.DimPID:
 		out.PID = src.PID
 	case presenter.DimTID:

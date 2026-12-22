@@ -236,7 +236,7 @@ func (d *aggregateDrainer) currentFilter() globalfilter.Filter {
 // aggregateIngestAllowedForFilter reports whether kernel aggregate rows can be
 // ingested at all under filter. A row carries only a syscall trace ID plus
 // counts/errors/latency sums, so it can be matched per row on Syscall and
-// Family (done by the caller) but not on comm, file, fd, latency, gap, bytes,
+// Family (done by the caller) but not on comm, file, open flags, fd, latency, gap, bytes,
 // return value or errors-only: with any of those set, ingesting the row would
 // count invocations the filter excludes, so ingestion is gated off (the
 // all-or-nothing fallback: aggregate-only syscalls disappear and sampled ones
@@ -248,7 +248,7 @@ func aggregateIngestAllowedForFilter(filter *globalfilter.Filter, scope kernelPr
 	if filter.ErrorsOnly {
 		return false
 	}
-	if hasPattern(filter.Comm) || hasPattern(filter.File) {
+	if hasPattern(filter.Comm) || hasPattern(filter.File) || filter.OpenFlags != nil {
 		return false
 	}
 	if filter.FD != nil || filter.LatencyNs != nil || filter.GapNs != nil || filter.Bytes != nil || filter.RetVal != nil {
