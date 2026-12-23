@@ -293,17 +293,38 @@ func (m Model) renderField(field filterField, active bool) string {
 	value := common.Sanitize(field.value)
 	if active && m.editing {
 		value = m.textInput.View()
-	} else if field.fieldKey == fieldOpenFlags {
-		// A mistyped flag name is dropped on apply like any unparsable
-		// value; say so, because unlike a number it is easy to misspell.
-		if _, err := globalfilter.ParseFlagsFilter(field.value); err != nil {
-			value = "(ignored: " + common.Sanitize(err.Error()) + ")"
-		}
+	} else if reason := m.ignoredReason(field); reason != "" {
+		value = "(ignored: " + common.Sanitize(reason) + ")"
 	}
 	if field.fieldKey == fieldLatency || field.fieldKey == fieldGap || m.isNumericFieldByKey(field.fieldKey) {
 		return fmt.Sprintf("%-8s [%2s] %s", field.label+":", compareOpLabels[field.opIndex], value)
 	}
 	return fmt.Sprintf("%-8s %s", field.label+":", value)
+}
+
+// ignoredReason says why field's value will not become a filter, or returns ""
+// when it will (or is empty). A mistyped flag name or number is dropped on
+// apply, so the modal has to say so: shown as typed, "4k" in Bytes looks like
+// a filter that is on.
+func (m Model) ignoredReason(field filterField) string {
+	value := strings.TrimSpace(field.value)
+	if field.fieldKey == fieldOpenFlags {
+		if _, err := globalfilter.ParseFlagsFilter(value); err != nil {
+			return err.Error()
+		}
+		return ""
+	}
+	if value == "" || !m.isNumericFieldByKey(field.fieldKey) {
+		return ""
+	}
+	duration := field.fieldKey == fieldLatency || field.fieldKey == fieldGap
+	if _, ok := parseNumericFilter(value, field.opIndex, duration); ok {
+		return ""
+	}
+	if duration {
+		return fmt.Sprintf("%q is not a duration (10ms)", value)
+	}
+	return fmt.Sprintf("%q is not a whole number", value)
 }
 
 // buildFilterFromFields converts the current field values into a globalfilter.Filter.
