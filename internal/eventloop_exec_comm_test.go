@@ -948,8 +948,8 @@ func unparkOnce(ch chan struct{}) func() {
 // commEntryStale reports the stale flag of a cache entry under the resolver's
 // own mutex, so tests can observe it without racing the lookup workers.
 func commEntryStale(r *commResolver, tid uint32) (stale, present bool) {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	entry, ok := r.comms[tid]
 	return entry.stale, ok
 }

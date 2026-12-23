@@ -82,7 +82,7 @@ type commResolver struct {
 	// churns threads an eviction and an insertion alternate.
 	spare *commEntry
 
-	mu       sync.RWMutex
+	mu       sync.Mutex
 	pending  map[uint32]struct{}
 	closed   bool
 	commAge  uint64 // monotonic counter for comms LRU ordering
@@ -189,9 +189,9 @@ func (r *commResolver) ensureLookupConfig() {
 
 func (r *commResolver) startLookupWorkers() {
 	r.ensureLookupConfig()
-	r.mu.RLock()
+	r.mu.Lock()
 	closed := r.closed
-	r.mu.RUnlock()
+	r.mu.Unlock()
 	if closed {
 		return
 	}
@@ -234,8 +234,8 @@ func (r *commResolver) lookupWorker() {
 // isClosed reports whether shutdown has begun, so the worker loop can drain
 // the remaining queue items without paying for their procfs reads.
 func (r *commResolver) isClosed() bool {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	return r.closed
 }
 
@@ -244,8 +244,8 @@ func (r *commResolver) isClosed() bool {
 // generation, the resolver-wide staleness-sweep generation, and the tid's
 // exit-eviction generation.
 func (r *commResolver) sampleLookupState(tid uint32) lookupState {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	return lookupState{
 		epoch:    r.epochLocked(tid),
 		staleGen: r.staleGen,
@@ -486,7 +486,7 @@ func (r *commResolver) setCached(tid uint32, comm string) {
 	r.mu.Unlock()
 }
 
-// entryLocked returns tid's entry, or nil. Callers must hold r.mu for writing.
+// entryLocked returns tid's entry, or nil. Callers must hold r.mu.
 func (r *commResolver) entryLocked(tid uint32) *commEntry {
 	if r.last != nil && r.lastTid == tid {
 		return r.last
@@ -498,8 +498,8 @@ func (r *commResolver) entryLocked(tid uint32) *commEntry {
 	return entry
 }
 
-// epochLocked is the epoch of tid's entry, 0 without one. It runs under the
-// read lock as well (sampleLookupState), so it leaves last alone.
+// epochLocked is the epoch of tid's entry, 0 without one. It is for the lookup
+// workers, whose tids are not the loop's run, so it leaves last alone.
 func (r *commResolver) epochLocked(tid uint32) uint64 {
 	if entry := r.comms[tid]; entry != nil {
 		return entry.epoch

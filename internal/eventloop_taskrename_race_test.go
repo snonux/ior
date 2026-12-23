@@ -275,9 +275,9 @@ func requireNoReadQueued(t *testing.T, el *eventLoop) string {
 	}
 	defer ep.Recycle()
 	r := el.commResolver
-	r.mu.RLock()
+	r.mu.Lock()
 	_, pending := r.pending[newTaskTid]
-	r.mu.RUnlock()
+	r.mu.Unlock()
 	if pending {
 		t.Fatal("the row's comm use queued a procfs read")
 	}

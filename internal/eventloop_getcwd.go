@@ -71,9 +71,9 @@ func finishGetcwdPath(captured file.File, ret int64) file.File {
 	pathLen := ret - 1
 	switch {
 	case int64(len(name)) < pathLen:
-		return file.NewPathname([]byte(name + getcwdTruncatedSuffix))
+		return file.NewPathnameString(name + getcwdTruncatedSuffix)
 	case int64(len(name)) > pathLen:
-		return file.NewPathname([]byte(name[:pathLen]))
+		return file.NewPathnameString(name[:pathLen])
 	}
 	return captured
 }

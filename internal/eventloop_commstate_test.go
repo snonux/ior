@@ -42,9 +42,9 @@ func seededResolveFn(context.Context, uint32) (string, error) { return seededCom
 
 func assertNoLookupQueued(t *testing.T, resolver *commResolver) {
 	t.Helper()
-	resolver.mu.RLock()
+	resolver.mu.Lock()
 	pending, queued := len(resolver.pending), len(resolver.lookupQueue)
-	resolver.mu.RUnlock()
+	resolver.mu.Unlock()
 	if pending != 0 || queued != 0 {
 		t.Fatalf("construction left lookups behind: pending=%d queued=%d", pending, queued)
 	}
@@ -115,9 +115,9 @@ func TestCommStateWarmCacheMutatorsDoNotAllocate(t *testing.T) {
 	// the lookup workers (goroutines, a one-time cost).
 	el.queueCommLookup(tid)
 
-	resolver.mu.RLock()
+	resolver.mu.Lock()
 	ageBefore := resolver.comms[tid].age
-	resolver.mu.RUnlock()
+	resolver.mu.Unlock()
 
 	if allocs := testing.AllocsPerRun(1000, func() { el.queueCommLookup(tid) }); allocs != 0 {
 		t.Errorf("queueCommLookup(cached tid) on a warm cache allocates %.1f times per call, want 0", allocs)
@@ -125,11 +125,11 @@ func TestCommStateWarmCacheMutatorsDoNotAllocate(t *testing.T) {
 	// Checked right away, before any other call can touch the tid: the calls
 	// above must have taken the refresh-age branch, advancing the LRU age
 	// without queueing a lookup.
-	resolver.mu.RLock()
+	resolver.mu.Lock()
 	ageAfter := resolver.comms[tid].age
 	_, pending := resolver.pending[tid]
 	queued := len(resolver.lookupQueue)
-	resolver.mu.RUnlock()
+	resolver.mu.Unlock()
 	if ageAfter <= ageBefore {
 		t.Errorf("comms[%d].age = %d, want refreshed past %d", tid, ageAfter, ageBefore)
 	}

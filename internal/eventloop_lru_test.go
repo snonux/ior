@@ -95,8 +95,8 @@ func TestCommResolverSetCachedEvictsOldestEntries(t *testing.T) {
 	if got, ok := resolver.cached(defaultTid + 2); !ok || got != "comm-three" {
 		t.Fatalf("expected newest comm to be retained, got %q (ok=%v)", got, ok)
 	}
-	resolver.mu.RLock()
-	defer resolver.mu.RUnlock()
+	resolver.mu.Lock()
+	defer resolver.mu.Unlock()
 	if got := len(resolver.comms); got != 2 {
 		t.Fatalf("cached comms = %d, want 2", got)
 	}
@@ -143,9 +143,9 @@ func TestCommResolverLookupWorkerWritePrunesToLimit(t *testing.T) {
 	}
 
 	waitForCondition(t, 2*time.Second, "expected comms to be pruned to the limit", func() bool {
-		resolver.mu.RLock()
-		defer resolver.mu.RUnlock()
-		return len(resolver.comms) == 2 && pendingCount(resolver) == 0
+		resolver.mu.Lock()
+		defer resolver.mu.Unlock()
+		return len(resolver.comms) == 2 && len(resolver.pending) == 0
 	})
 
 	if _, ok := resolver.cached(1); ok {

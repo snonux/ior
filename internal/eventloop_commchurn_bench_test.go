@@ -94,9 +94,9 @@ func waitForLookupsToLand(b *testing.B, r *commResolver) {
 	b.Helper()
 	deadline := time.Now().Add(30 * time.Second)
 	for time.Now().Before(deadline) {
-		r.mu.RLock()
+		r.mu.Lock()
 		inFlight := len(r.pending)
-		r.mu.RUnlock()
+		r.mu.Unlock()
 		if inFlight == 0 {
 			return
 		}
