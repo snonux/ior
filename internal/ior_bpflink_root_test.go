@@ -1,11 +1,13 @@
 package internal
 
 import (
+	"encoding/binary"
 	"errors"
 	"fmt"
 	"os"
 	"os/exec"
 	"reflect"
+	"runtime"
 	"slices"
 	"strconv"
 	"strings"
@@ -13,6 +15,7 @@ import (
 	"syscall"
 	"testing"
 	"time"
+	"unsafe"
 
 	"git.buetow.org/ior/internal/flags"
 	"git.buetow.org/ior/internal/probemanager"
@@ -560,9 +563,8 @@ func TestEnterProgramsRunOffCPU0(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer closeFDs([]int{fd})
-	attacher := withPerCPUEnterEvents(oneProgramAttacher{noopTracepointProgram{fd}}, bpfSetupLog{
-		status: t.Log, warn: func(args ...any) { t.Error(args...) },
-	})
+	attacher := withPerCPUEnterEvents(oneProgramAttacher{noopTracepointProgram{fd}}, runningKernelRelease(),
+		func(args ...any) { t.Error(args...) })
 	prog, err := attacher.GetProgram("handle_" + probeTracepoint)
 	if err != nil {
 		t.Fatal(err)
@@ -580,4 +582,150 @@ func TestEnterProgramsRunOffCPU0(t *testing.T) {
 	if err := link.Destroy(); err != nil {
 		t.Errorf("Destroy() = %v", err)
 	}
+}
+
+// probeTracepoint is the tracepoint the test below uses. fsopen(NULL, 0)
+// always fails without any effect, takes the kernel's copying path, and hardly
+// anything else on a host calls it.
+const probeTracepoint = "sys_enter_fsopen"
+
+// cpu0OnlyEnterPrograms asks the running kernel whether it has the defect of
+// percpu_enter.go: it attaches a program that does nothing to probeTracepoint the way libbpf
+// does, makes the syscall on another CPU, and looks whether the program ran.
+func cpu0OnlyEnterPrograms() (bool, error) {
+	id, err := tracepointID(probeTracepoint)
+	if err != nil {
+		return false, err
+	}
+	stats, err := enableBPFRunStats()
+	if err != nil {
+		return false, err
+	}
+	defer closeFDs([]int{stats})
+	prog, err := loadNoopTracepointProgram()
+	if err != nil {
+		return false, err
+	}
+	defer closeFDs([]int{prog})
+	event, err := openTracepointEvent(id, 0)
+	if err != nil {
+		return false, err
+	}
+	defer closeFDs([]int{event})
+	if err := unix.IoctlSetInt(event, unix.PERF_EVENT_IOC_SET_BPF, prog); err != nil {
+		return false, fmt.Errorf("attach the test program: %w", err)
+	}
+	if err := callProbeSyscallOffCPU0(); err != nil {
+		return false, err
+	}
+	runs, err := bpfProgRunCount(prog)
+	return runs == 0, err
+}
+
+// callProbeSyscallOffCPU0 makes the syscall of probeTracepoint on a CPU other
+// than 0. It does so on a thread of its own, which it never unlocks: the
+// runtime ends that thread with the goroutine, and its CPU affinity with it.
+func callProbeSyscallOffCPU0() error {
+	done := make(chan error, 1)
+	go func() {
+		runtime.LockOSThread()
+		done <- func() error {
+			var allowed, target unix.CPUSet
+			if err := unix.SchedGetaffinity(0, &allowed); err != nil {
+				return fmt.Errorf("read CPU affinity: %w", err)
+			}
+			allowed.Clear(0)
+			for cpu := 1; allowed.Count() > 0 && target.Count() == 0; cpu++ {
+				if allowed.IsSet(cpu) {
+					target.Set(cpu)
+				}
+			}
+			if target.Count() == 0 {
+				return errors.New("ior may run on CPU 0 only")
+			}
+			if err := unix.SchedSetaffinity(0, &target); err != nil {
+				return fmt.Errorf("set CPU affinity: %w", err)
+			}
+			// It fails (EFAULT); only that it was entered matters.
+			_, _, _ = unix.Syscall(unix.SYS_FSOPEN, 0, 0, 0)
+			return nil
+		}()
+	}()
+	return <-done
+}
+
+// bpfEnableStatsAttr is the bpf_attr of BPF_ENABLE_STATS.
+type bpfEnableStatsAttr struct{ kind uint32 }
+
+// enableBPFRunStats makes the kernel count the runs of every program until
+// the returned descriptor is closed; it does not do so by itself.
+func enableBPFRunStats() (int, error) {
+	attr := &bpfEnableStatsAttr{kind: unix.BPF_STATS_RUN_TIME}
+	fd, err := bpfCall(unix.BPF_ENABLE_STATS, unsafe.Pointer(attr), unsafe.Sizeof(*attr))
+	if err != nil {
+		return -1, fmt.Errorf("enable BPF run statistics: %w", err)
+	}
+	return fd, nil
+}
+
+// bpfProgLoadAttr is the leading part of the bpf_attr of BPF_PROG_LOAD; the
+// kernel takes what is not passed as zero. As in bpfObjInfoAttr the kernel's
+// __aligned_u64 addresses are pointers here.
+type bpfProgLoadAttr struct {
+	progType uint32
+	insnCnt  uint32
+	insns    unsafe.Pointer
+	license  unsafe.Pointer
+}
+
+// loadNoopTracepointProgram loads "return 0" as a tracepoint program.
+func loadNoopTracepointProgram() (int, error) {
+	insns := [2]uint64{
+		noopInsn(unix.BPF_ALU64 | unix.BPF_MOV | unix.BPF_K), // r0 = 0
+		noopInsn(unix.BPF_JMP | unix.BPF_EXIT),
+	}
+	license := [4]byte{'G', 'P', 'L'}
+	attr := &bpfProgLoadAttr{
+		progType: unix.BPF_PROG_TYPE_TRACEPOINT,
+		insnCnt:  uint32(len(insns)),
+		insns:    unsafe.Pointer(&insns[0]),
+		license:  unsafe.Pointer(&license[0]),
+	}
+	fd, err := bpfCall(unix.BPF_PROG_LOAD, unsafe.Pointer(attr), unsafe.Sizeof(*attr))
+	if err != nil {
+		return -1, fmt.Errorf("load the test program: %w", err)
+	}
+	return fd, nil
+}
+
+// noopInsn is the struct bpf_insn with opcode and nothing else set: the
+// opcode is its first byte.
+func noopInsn(opcode byte) uint64 {
+	return binary.NativeEndian.Uint64([]byte{opcode, 0, 0, 0, 0, 0, 0, 0})
+}
+
+// bpfProgInfoRunCntOffset is where run_cnt lies in struct bpf_prog_info, the
+// __u64 before recursion_misses (bpfProgInfoMissesOffset).
+const bpfProgInfoRunCntOffset = bpfProgInfoMissesOffset - 8
+
+// bpfProgRunCount reads how often the program behind fd ran while run
+// statistics were enabled.
+func bpfProgRunCount(fd int) (uint64, error) {
+	reader := newProgMissesReader()
+	if _, _, err := reader.misses(fd); err != nil {
+		return 0, err
+	}
+	if reader.attr.infoLen < bpfProgInfoRunCntOffset+8 {
+		return 0, errors.New("the kernel does not report program runs")
+	}
+	return binary.NativeEndian.Uint64(reader.info[bpfProgInfoRunCntOffset:]), nil
+}
+
+// bpfCall is bpf(2) for a command that returns a descriptor.
+func bpfCall(cmd uintptr, attr unsafe.Pointer, size uintptr) (int, error) {
+	fd, _, errno := unix.Syscall(unix.SYS_BPF, cmd, uintptr(attr), size)
+	if errno != 0 {
+		return -1, errno
+	}
+	return int(fd), nil
 }

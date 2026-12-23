@@ -179,7 +179,7 @@ func setupBPFModule(ctx context.Context, cfg flags.Config, probes probeManagerPu
 		return nil, nil, noRelease, setupBPFModuleError("load", err)
 	}
 
-	attacher := withPerCPUEnterEvents(libbpfTracepointModule{module: bpfModule}, log)
+	attacher := withPerCPUEnterEvents(libbpfTracepointModule{module: bpfModule}, runningKernelRelease(), log.warn)
 	mgr, release, err := attachSessionProbes(ctx, attacher, cfg, probes, log)
 	if err != nil {
 		// Programs may have been attached and detached again: the module

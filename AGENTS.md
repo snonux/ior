@@ -417,9 +417,9 @@ Linux 7.1.6 and Ubuntu's 7.0 kernels (among them 7.0.0-1020-azure, the
 GitHub `ubuntu-24.04` runner of December 2026) run a BPF program on a
 `sys_enter_*` tracepoint that copies user memory (openat, write, mkdir, …) on
 CPU 0 only. The sign is a run with many "exits without an enter", zero ring
-buffer drops and zero skipped probe runs. ior tests the running kernel for it
-at session start and opens a perf event per CPU on those tracepoints where
-needed; `internal/percpu_enter.go` has the cause and the details, and
+buffer drops and zero skipped probe runs. Before
+Linux 7.2 ior therefore opens a perf event per CPU on those tracepoints;
+`internal/percpu_enter.go` has the cause and the details, and
 `TestEnterProgramsRunOffCPU0` (root) logs which kind of kernel it ran on.
 
 ## Architecture

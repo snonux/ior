@@ -1,12 +1,10 @@
 package internal
 
 import (
-	"encoding/binary"
 	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
-	"runtime"
 	"strconv"
 	"strings"
 	"unsafe"
@@ -41,18 +39,20 @@ import (
 // it hands the record to any perf event.
 //
 // Companions take one fd per affected tracepoint and CPU, so they are opened
-// only where the running kernel shows the defect (cpu0OnlyEnterPrograms asks
-// it, instead of guessing from a version that says nothing about backports),
-// and only on the tracepoints that copy user memory (tracepointCopiesUser).
+// only on the tracepoints that copy user memory (tracepointCopiesUser) and only
+// before Linux 7.2, the first release that runs the programs early enough.
+// That includes kernels without the backport, where companions change nothing.
+// Trying a program out on another CPU would tell the kernels apart, but not
+// reliably: a second ior, or perf, tracing the same tracepoint hides the
+// defect for as long as it runs, and it would come back when that one ends.
 // A CPU brought online later in the session is not covered.
 
 // enterProgPrefix starts the name of every generated sys_enter handler.
 const enterProgPrefix = "handle_sys_enter_"
 
-// probeTracepoint is the tracepoint cpu0OnlyEnterPrograms tests the kernel
-// with. fsopen(NULL, 0) always fails without any effect, takes the copying
-// path, and hardly anything else on a host calls it.
-const probeTracepoint = "sys_enter_fsopen"
+// enterProgramsRunEverywhereSince is the first kernel that runs the BPF
+// programs of a sys_enter tracepoint before it looks for perf events.
+var enterProgramsRunEverywhereSince = [2]int{7, 2}
 
 // tracefsRoots are the places the tracepoint directory can be mounted at.
 var tracefsRoots = []string{"/sys/kernel/tracing", "/sys/kernel/debug/tracing"}
@@ -93,8 +93,8 @@ func (p perCPUEnterProgram) AttachTracepoint(category, name string) (probemanage
 	}
 	fds, err := p.attacher.companions(name)
 	if err != nil {
-		p.attacher.warn(fmt.Sprintf("ior: this kernel runs the %s probe on CPU 0 only and the workaround "+
-			"failed, calls on other CPUs may be missing: %v", name, err))
+		p.attacher.warn(fmt.Sprintf("ior: cannot open a perf event of %s on every CPU, "+
+			"some kernels then miss its calls on CPUs other than 0: %v", name, err))
 	}
 	if len(fds) == 0 {
 		return link, nil
@@ -125,45 +125,25 @@ func closeFDs(fds []int) {
 }
 
 // withPerCPUEnterEvents returns attacher, wrapped in a perCPUEnterAttacher
-// when the running kernel needs it.
-func withPerCPUEnterEvents(attacher probemanager.Attacher, log bpfSetupLog) probemanager.Attacher {
-	copies, err := tracepointCopiesUser(probeTracepoint)
-	if err != nil || !copies {
-		// A kernel without the copy is without the defect. An unreadable
-		// tracefs fails every attach, which is reported there.
+// unless the kernel release is known to be without the defect. A kernel that
+// copies no user memory gets the wrapper too, but no companions.
+func withPerCPUEnterEvents(attacher probemanager.Attacher, release string, warn func(args ...any)) probemanager.Attacher {
+	if kernelAtLeast(release, enterProgramsRunEverywhereSince) {
 		return attacher
+	}
+	return perCPUEnterAttacher{Attacher: attacher, companions: openCompanions, warn: warn}
+}
+
+// openCompanions opens a perf event on tracepoint for each online CPU but
+// CPU 0, which has libbpf's. It opens none on a tracepoint that copies no user
+// memory. On an error it returns the events it did open as well.
+func openCompanions(tracepoint string) ([]int, error) {
+	copies, err := tracepointCopiesUser(tracepoint)
+	if err != nil || !copies {
+		return nil, err
 	}
 	cpus, err := onlineCPUs()
 	if err != nil {
-		log.warn(fmt.Sprintf("ior: cannot tell whether this kernel runs syscall probes on every CPU: %v", err))
-		return attacher
-	}
-	if len(cpus) < 2 {
-		return attacher
-	}
-	affected, err := cpu0OnlyEnterPrograms()
-	if err != nil {
-		// Companions do no harm on a sound kernel, missing calls do.
-		log.status(fmt.Sprintf("ior: cannot test whether this kernel runs syscall probes on CPU 0 only, "+
-			"assuming it does: %v", err))
-		affected = true
-	}
-	if !affected {
-		return attacher
-	}
-	return perCPUEnterAttacher{
-		Attacher:   attacher,
-		companions: func(tracepoint string) ([]int, error) { return openCompanions(tracepoint, cpus) },
-		warn:       log.warn,
-	}
-}
-
-// openCompanions opens a perf event on tracepoint for each of cpus but CPU 0,
-// which has libbpf's. It opens none on a tracepoint that copies no user
-// memory. On an error it returns the events it did open as well.
-func openCompanions(tracepoint string, cpus []int) ([]int, error) {
-	copies, err := tracepointCopiesUser(tracepoint)
-	if err != nil || !copies {
 		return nil, err
 	}
 	id, err := tracepointID(tracepoint)
@@ -263,145 +243,4 @@ func parseCPUList(list string) ([]int, error) {
 		}
 	}
 	return cpus, nil
-}
-
-// cpu0OnlyEnterPrograms asks the running kernel whether it has the defect: it
-// attaches a program that does nothing to probeTracepoint the way libbpf
-// does, makes the syscall on another CPU, and looks whether the program ran.
-func cpu0OnlyEnterPrograms() (bool, error) {
-	id, err := tracepointID(probeTracepoint)
-	if err != nil {
-		return false, err
-	}
-	stats, err := enableBPFRunStats()
-	if err != nil {
-		return false, err
-	}
-	defer closeFDs([]int{stats})
-	prog, err := loadNoopTracepointProgram()
-	if err != nil {
-		return false, err
-	}
-	defer closeFDs([]int{prog})
-	event, err := openTracepointEvent(id, 0)
-	if err != nil {
-		return false, err
-	}
-	defer closeFDs([]int{event})
-	if err := unix.IoctlSetInt(event, unix.PERF_EVENT_IOC_SET_BPF, prog); err != nil {
-		return false, fmt.Errorf("attach the test program: %w", err)
-	}
-	if err := callProbeSyscallOffCPU0(); err != nil {
-		return false, err
-	}
-	runs, err := bpfProgRunCount(prog)
-	return runs == 0, err
-}
-
-// callProbeSyscallOffCPU0 makes the syscall of probeTracepoint on a CPU other
-// than 0. It does so on a thread of its own, which it never unlocks: the
-// runtime ends that thread with the goroutine, and its CPU affinity with it.
-func callProbeSyscallOffCPU0() error {
-	done := make(chan error, 1)
-	go func() {
-		runtime.LockOSThread()
-		done <- func() error {
-			var allowed, target unix.CPUSet
-			if err := unix.SchedGetaffinity(0, &allowed); err != nil {
-				return fmt.Errorf("read CPU affinity: %w", err)
-			}
-			allowed.Clear(0)
-			for cpu := 1; allowed.Count() > 0 && target.Count() == 0; cpu++ {
-				if allowed.IsSet(cpu) {
-					target.Set(cpu)
-				}
-			}
-			if target.Count() == 0 {
-				return errors.New("ior may run on CPU 0 only")
-			}
-			if err := unix.SchedSetaffinity(0, &target); err != nil {
-				return fmt.Errorf("set CPU affinity: %w", err)
-			}
-			// It fails (EFAULT); only that it was entered matters.
-			_, _, _ = unix.Syscall(unix.SYS_FSOPEN, 0, 0, 0)
-			return nil
-		}()
-	}()
-	return <-done
-}
-
-// bpfEnableStatsAttr is the bpf_attr of BPF_ENABLE_STATS.
-type bpfEnableStatsAttr struct{ kind uint32 }
-
-// enableBPFRunStats makes the kernel count the runs of every program until
-// the returned descriptor is closed; it does not do so by itself.
-func enableBPFRunStats() (int, error) {
-	attr := &bpfEnableStatsAttr{kind: unix.BPF_STATS_RUN_TIME}
-	fd, err := bpfCall(unix.BPF_ENABLE_STATS, unsafe.Pointer(attr), unsafe.Sizeof(*attr))
-	if err != nil {
-		return -1, fmt.Errorf("enable BPF run statistics: %w", err)
-	}
-	return fd, nil
-}
-
-// bpfProgLoadAttr is the leading part of the bpf_attr of BPF_PROG_LOAD; the
-// kernel takes what is not passed as zero. As in bpfObjInfoAttr the kernel's
-// __aligned_u64 addresses are pointers here.
-type bpfProgLoadAttr struct {
-	progType uint32
-	insnCnt  uint32
-	insns    unsafe.Pointer
-	license  unsafe.Pointer
-}
-
-// loadNoopTracepointProgram loads "return 0" as a tracepoint program.
-func loadNoopTracepointProgram() (int, error) {
-	insns := [2]uint64{
-		noopInsn(unix.BPF_ALU64 | unix.BPF_MOV | unix.BPF_K), // r0 = 0
-		noopInsn(unix.BPF_JMP | unix.BPF_EXIT),
-	}
-	license := [4]byte{'G', 'P', 'L'}
-	attr := &bpfProgLoadAttr{
-		progType: unix.BPF_PROG_TYPE_TRACEPOINT,
-		insnCnt:  uint32(len(insns)),
-		insns:    unsafe.Pointer(&insns[0]),
-		license:  unsafe.Pointer(&license[0]),
-	}
-	fd, err := bpfCall(unix.BPF_PROG_LOAD, unsafe.Pointer(attr), unsafe.Sizeof(*attr))
-	if err != nil {
-		return -1, fmt.Errorf("load the test program: %w", err)
-	}
-	return fd, nil
-}
-
-// noopInsn is the struct bpf_insn with opcode and nothing else set: the
-// opcode is its first byte.
-func noopInsn(opcode byte) uint64 {
-	return binary.NativeEndian.Uint64([]byte{opcode, 0, 0, 0, 0, 0, 0, 0})
-}
-
-// bpfProgInfoRunCntOffset is where run_cnt lies in struct bpf_prog_info, the
-// __u64 before recursion_misses (bpfProgInfoMissesOffset).
-const bpfProgInfoRunCntOffset = bpfProgInfoMissesOffset - 8
-
-// bpfProgRunCount reads how often the program behind fd ran while run
-// statistics were enabled.
-func bpfProgRunCount(fd int) (uint64, error) {
-	reader := newProgMissesReader()
-	if _, _, err := reader.misses(fd); err != nil {
-		return 0, err
-	}
-	if reader.attr.infoLen < bpfProgInfoRunCntOffset+8 {
-		return 0, errors.New("the kernel does not report program runs")
-	}
-	return binary.NativeEndian.Uint64(reader.info[bpfProgInfoRunCntOffset:]), nil
-}
-
-// bpfCall is bpf(2) for a command that returns a descriptor.
-func bpfCall(cmd uintptr, attr unsafe.Pointer, size uintptr) (int, error) {
-	fd, _, errno := unix.Syscall(unix.SYS_BPF, cmd, uintptr(attr), size)
-	if errno != 0 {
-		return -1, errno
-	}
-	return int(fd), nil
 }

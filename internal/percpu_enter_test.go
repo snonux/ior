@@ -177,3 +177,16 @@ func TestParseCPUList(t *testing.T) {
 		}
 	}
 }
+
+// Only a kernel known to be sound goes without the wrapper.
+func TestWithPerCPUEnterEventsGoesByTheKernel(t *testing.T) {
+	for release, wrapped := range map[string]bool{
+		"7.0.0-1020-azure": true, "7.1.6": true, "6.8.0-31-generic": true, "": true,
+		"7.2.5-200.fc44.x86_64": false, "8.0.1": false,
+	} {
+		_, got := withPerCPUEnterEvents(stubAttacher{}, release, nil).(perCPUEnterAttacher)
+		if got != wrapped {
+			t.Errorf("kernel %q: wrapped = %v, want %v", release, got, wrapped)
+		}
+	}
+}
