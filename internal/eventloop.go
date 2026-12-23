@@ -131,11 +131,14 @@ type eventLoop struct {
 	// instead, which commState wires on its first use.
 	commWired       *commResolver
 	outputFormatter // pair-emission and warning-notification callbacks (embedded collaborator)
-	rawHandlers     map[types.EventType]rawEventHandler
-	exitHandlers    map[types.EventType]runtimeExitHandler
-	cfg             eventLoopConfig
-	aggregateSink   syscallAggregateSink
-	aggregateSrc    syscallAggregateSource
+	// rawHandlers and exitHandlers are indexed by event type, which is one byte
+	// on the wire; a type without a handler is nil. Filled by initRawHandlers
+	// and initRuntimeEventKinds.
+	rawHandlers   *[eventTypeSlots]rawEventHandler
+	exitHandlers  *[eventTypeSlots]runtimeExitHandler
+	cfg           eventLoopConfig
+	aggregateSink syscallAggregateSink
+	aggregateSrc  syscallAggregateSource
 	// samplingTally is the exact population of the sampled syscalls of a raw
 	// output mode, or nil (see eventLoopConfig.samplingRates). It is the
 	// aggregate sink of such a run.
@@ -201,12 +204,12 @@ type eventLoop struct {
 	numDiscardedAtStop uint
 	// stopDrainBudget overrides defaultStopDrainBudget when positive (tests).
 	stopDrainBudget time.Duration
-	// ringUnread reads what the consumer left in the kernel ring buffer at the
-	// stop (task us2); nil disables the report (tests, a failed attach).
-	ringUnread ringbufUnreadSource
-	// numLeftInKernelRing counts the committed records still in the kernel ring
-	// buffer at the stop, before the stop-time drain (backlogAtStop): never
-	// decoded, not in the drain's snapshot of rawCh, and not counted as drops.
+	// ring is the kernel ring buffer the loop reads its records from. Set by
+	// runTraceLoop before the loop starts; nil in tests that feed rawCh.
+	ring *eventRing
+	// numLeftInKernelRing counts the committed records the stop-time drain left
+	// in the kernel ring buffer (drainRingAtStop): never decoded, and not
+	// counted as drops.
 	// Written by the event-loop goroutine only; stats() reads it after
 	// <-e.done.
 	numLeftInKernelRing uint
@@ -353,10 +356,8 @@ func newEventLoop(cfg eventLoopConfig) (*eventLoop, error) {
 			printCb: plainSink.Print,
 			flusher: plainSink,
 		},
-		rawHandlers:  make(map[types.EventType]rawEventHandler),
-		exitHandlers: make(map[types.EventType]runtimeExitHandler),
-		cfg:          cfg,
-		done:         make(chan struct{}),
+		cfg:  cfg,
+		done: make(chan struct{}),
 	}
 	if el.cfg.aggregateDrainEvery <= 0 {
 		el.cfg.aggregateDrainEvery = defaultAggregateDrainEvery

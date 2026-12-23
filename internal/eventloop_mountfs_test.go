@@ -86,7 +86,7 @@ func TestHandleTwoFdExitAppliesPairFilter(t *testing.T) {
 
 func TestInitRawHandlersRegistersTwoFdEvent(t *testing.T) {
 	el := mustNewEventLoop(t, eventLoopConfig{})
-	if _, ok := el.rawHandlers[types.ENTER_TWO_FD_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_TWO_FD_EVENT] == nil {
 		t.Fatal("ENTER_TWO_FD_EVENT handler is not registered")
 	}
 }

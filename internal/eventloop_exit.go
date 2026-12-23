@@ -56,12 +56,10 @@ var eventfdOpenFlagSpecs = map[types.TraceId]eventfdOpenFlagSpec{
 }
 
 func (e *eventLoop) initRuntimeEventKinds() {
-	if e.exitHandlers == nil {
-		e.exitHandlers = make(map[types.EventType]runtimeExitHandler)
-	}
-	if len(e.exitHandlers) != 0 {
+	if e.exitHandlers != nil {
 		return
 	}
+	e.exitHandlers = new([eventTypeSlots]runtimeExitHandler)
 	for _, kind := range runtimeEventKinds() {
 		e.exitHandlers[kind.enterEventType] = kind.exit
 	}
@@ -79,12 +77,12 @@ func (e *eventLoop) initRuntimeEventKinds() {
 func (e *eventLoop) handleTracepointExit(ep *event.Pair) bool {
 	e.initRuntimeEventKinds()
 	eventType, ok := eventTypeForRuntimeEvent(ep.EnterEv)
-	if !ok {
+	if !ok || eventType >= eventTypeSlots {
 		e.recyclePair(ep, "Dropped malformed enter event")
 		return false
 	}
-	handler, ok := e.exitHandlers[eventType]
-	if !ok {
+	handler := e.exitHandlers[eventType]
+	if handler == nil {
 		e.recyclePair(ep, "Dropped malformed enter event")
 		return false
 	}

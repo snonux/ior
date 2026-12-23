@@ -1300,9 +1300,9 @@ type pairTracker struct {
 	// which cost every syscall pair four more map operations (a write per
 	// set and setPrevTime, a delete per consume) on the loop's hot path.
 	enters    map[uint32]pendingEnter
-	prevTimes map[uint32]prevExit
-	maxSize   int    // max pending enter events before pruning; 0 = default
-	age       uint64 // monotonic counter for LRU ordering
+	prevTimes map[uint32]*prevExit // pointers, to update an entry in place
+	maxSize   int                  // max pending enter events before pruning; 0 = default
+	age       uint64               // monotonic counter for LRU ordering
 	// execCallers indexes the exec enters parked by non-leader threads:
 	// pid -> the callers' tids. Several threads of one process can sit in
 	// execve at once (all but one are killed by de_thread), so a pid keeps
@@ -1321,7 +1321,7 @@ type pairTracker struct {
 	// before lost its enter. Bounded by lastEnterLimit, dropped with the
 	// tid (evictTid), moved with an exec (moveExecCaller) and forgotten
 	// for an enter the LRU trims (forgetTrimmed).
-	lastEnters map[uint32]lastEnter
+	lastEnters map[uint32]*lastEnter
 }
 
 // pendingEnter is one parked enter with its LRU age (insertion order).
@@ -1340,7 +1340,7 @@ type prevExit struct {
 func newPairTracker() pairTracker {
 	return pairTracker{
 		enters:    make(map[uint32]pendingEnter),
-		prevTimes: make(map[uint32]prevExit),
+		prevTimes: make(map[uint32]*prevExit),
 	}
 }
 
@@ -1364,7 +1364,7 @@ func (p *pairTracker) set(enterEv event.Event) (at uint64, superseded bool) {
 func (p *pairTracker) setWithFile(enterEv event.Event, target file.File) (at uint64, superseded bool) {
 	if p.enters == nil {
 		p.enters = make(map[uint32]pendingEnter)
-		p.prevTimes = make(map[uint32]prevExit)
+		p.prevTimes = make(map[uint32]*prevExit)
 	}
 	tid := enterEv.GetTid()
 	pair := event.NewPair(enterEv)
@@ -1420,6 +1420,9 @@ func (p *pairTracker) indexExecCaller(enterEv event.Event) {
 
 // forgetExecCaller removes the hint pid -> tid, if present.
 func (p *pairTracker) forgetExecCaller(pid, tid uint32) {
+	if p.execCallerHints == 0 {
+		return // nearly always; consume asks for every exit
+	}
 	tids := p.execCallers[pid]
 	i := slices.Index(tids, tid)
 	if i < 0 {
@@ -1558,7 +1561,10 @@ func (p *pairTracker) pending(tid uint32) (*event.Pair, bool) {
 
 // prevTime returns the exit time of the previous pair for tid, used to compute DurationToPrev.
 func (p *pairTracker) prevTime(tid uint32) uint64 {
-	return p.prevTimes[tid].time
+	if prev := p.prevTimes[tid]; prev != nil {
+		return prev.time
+	}
+	return 0
 }
 
 // setPrevTime records the exit time of the most recent completed pair for tid
@@ -1566,10 +1572,14 @@ func (p *pairTracker) prevTime(tid uint32) uint64 {
 // thread-churning traces where TIDs are never reused.
 func (p *pairTracker) setPrevTime(tid uint32, t uint64) {
 	if p.prevTimes == nil {
-		p.prevTimes = make(map[uint32]prevExit)
+		p.prevTimes = make(map[uint32]*prevExit)
 	}
 	p.age++
-	p.prevTimes[tid] = prevExit{time: t, age: p.age}
+	if prev := p.prevTimes[tid]; prev != nil {
+		prev.time, prev.age = t, p.age
+		return
+	}
+	p.prevTimes[tid] = &prevExit{time: t, age: p.age}
 	p.prunePrevTimes()
 }
 
@@ -1580,7 +1590,7 @@ func (p *pairTracker) prunePrevTimes() {
 	if len(p.prevTimes) <= limit {
 		return
 	}
-	for _, tid := range lruVictimsBy(p.prevTimes, func(e prevExit) uint64 { return e.age }, trimTarget(limit)) {
+	for _, tid := range lruVictimsBy(p.prevTimes, func(e *prevExit) uint64 { return e.age }, trimTarget(limit)) {
 		delete(p.prevTimes, tid)
 	}
 }
@@ -1610,19 +1620,7 @@ func (p *pairTracker) limit() int {
 	return defaultMaxPendingEnterEvs
 }
 
-// trimLRU evicts the oldest entries from state (and their corresponding ages
-// entries) until len(state) == targetSize. Keys are compared by their age
-// value in ages; smaller age means older. It is for maps whose values need no
-// clean-up; a table that has to recycle or un-index what it evicts walks
-// lruVictims itself.
-func trimLRU[K comparable, V any](state map[K]V, ages map[K]uint64, targetSize int) {
-	for _, key := range lruVictims(state, ages, targetSize) {
-		delete(state, key)
-		delete(ages, key)
-	}
-}
-
-// lruVictims returns the keys trimLRU would evict to shrink state to
+// lruVictims returns the keys to evict to shrink state to
 // targetSize, oldest first, without removing them. The fdTracker, the handle
 // tracker and the pair tracker (prune) use it directly so each eviction goes
 // through their own removal helper, which recycles the value or maintains an

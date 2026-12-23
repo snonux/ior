@@ -153,13 +153,13 @@ func TestHandlePerfOpenExitAppliesPairFilter(t *testing.T) {
 
 func TestInitRawHandlersRegistersSecurityEvents(t *testing.T) {
 	el := mustNewEventLoop(t, eventLoopConfig{})
-	if _, ok := el.rawHandlers[types.ENTER_KEYCTL_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_KEYCTL_EVENT] == nil {
 		t.Fatal("ENTER_KEYCTL_EVENT handler is not registered")
 	}
-	if _, ok := el.rawHandlers[types.ENTER_PTRACE_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_PTRACE_EVENT] == nil {
 		t.Fatal("ENTER_PTRACE_EVENT handler is not registered")
 	}
-	if _, ok := el.rawHandlers[types.ENTER_PERF_OPEN_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_PERF_OPEN_EVENT] == nil {
 		t.Fatal("ENTER_PERF_OPEN_EVENT handler is not registered")
 	}
 }

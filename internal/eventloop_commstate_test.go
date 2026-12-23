@@ -116,7 +116,7 @@ func TestCommStateWarmCacheMutatorsDoNotAllocate(t *testing.T) {
 	el.queueCommLookup(tid)
 
 	resolver.mu.RLock()
-	ageBefore := resolver.commAges[tid]
+	ageBefore := resolver.comms[tid].age
 	resolver.mu.RUnlock()
 
 	if allocs := testing.AllocsPerRun(1000, func() { el.queueCommLookup(tid) }); allocs != 0 {
@@ -126,12 +126,12 @@ func TestCommStateWarmCacheMutatorsDoNotAllocate(t *testing.T) {
 	// above must have taken the refresh-age branch, advancing the LRU age
 	// without queueing a lookup.
 	resolver.mu.RLock()
-	ageAfter := resolver.commAges[tid]
+	ageAfter := resolver.comms[tid].age
 	_, pending := resolver.pending[tid]
 	queued := len(resolver.lookupQueue)
 	resolver.mu.RUnlock()
 	if ageAfter <= ageBefore {
-		t.Errorf("commAges[%d] = %d, want refreshed past %d", tid, ageAfter, ageBefore)
+		t.Errorf("comms[%d].age = %d, want refreshed past %d", tid, ageAfter, ageBefore)
 	}
 	if pending || queued != 0 || resolveCalls.Load() != 0 {
 		t.Errorf("queueCommLookup on a cached tid queued a lookup: pending=%v queued=%d resolveCalls=%d",
@@ -201,7 +201,7 @@ func TestCommStateWiresResolverAssignedToZeroValueLoop(t *testing.T) {
 	if got := el.commState(); got != assigned {
 		t.Fatalf("commState() = %p, want the assigned resolver %p", got, assigned)
 	}
-	if assigned.comms == nil || assigned.commAges == nil || assigned.pending == nil ||
+	if assigned.comms == nil || assigned.pending == nil ||
 		assigned.lookupQueue == nil || assigned.resolveFn == nil || assigned.lookupWorkers <= 0 {
 		t.Fatal("commState must run ensureInitialized on an assigned, unwired resolver")
 	}

@@ -124,8 +124,8 @@ import (
 // kernel lost nothing. That is left as it is: the counts are printed only by
 // headless runs, whose probe set never changes after the initial attach.
 //
-// The bookkeeping is one map read and one map write per enter (noteEnter),
-// allocation-free once the map has grown, and a lookup per exit that found no
+// The bookkeeping is one map read per enter (noteEnter), whose entry is then
+// updated in place, and a lookup per exit that found no
 // enter; the probe-change question is asked only on a candidate loss.
 
 // lastEnter is what the pair tracker remembers of a thread's latest enter
@@ -156,14 +156,19 @@ func (p *pairTracker) lastEnterLimit() int {
 // remembered before, if anything.
 func (p *pairTracker) rememberEnter(tid uint32, last lastEnter) (prev lastEnter, known bool) {
 	if p.lastEnters == nil {
-		p.lastEnters = make(map[uint32]lastEnter)
+		p.lastEnters = make(map[uint32]*lastEnter)
 	}
-	prev, known = p.lastEnters[tid]
-	if !known && len(p.lastEnters) >= p.lastEnterLimit() {
+	if entry := p.lastEnters[tid]; entry != nil {
+		prev, *entry = *entry, last
+		return prev, true
+	}
+	if len(p.lastEnters) >= p.lastEnterLimit() {
 		clear(p.lastEnters)
 	}
-	p.lastEnters[tid] = last
-	return prev, known
+	entry := new(lastEnter)
+	*entry = last // &last would put every call's argument on the heap
+	p.lastEnters[tid] = entry
+	return lastEnter{}, false
 }
 
 // noteEnter remembers enterEv as its thread's latest enter, shed by the raw

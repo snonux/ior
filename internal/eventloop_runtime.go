@@ -306,8 +306,10 @@ func (e *eventLoop) handleAggregateDrainResult(result aggregateDrainResult) {
 	e.aggregateSink.IngestSyscallAggregates(result.rows)
 }
 
-// processRawEvents decodes rawCh and emits every completed pair on the
-// calling goroutine, until rawCh is closed or ctx is cancelled.
+// processRawEvents decodes the records of the kernel ring buffer (e.ring) and
+// emits every completed pair on the calling goroutine, until ctx is cancelled.
+// Tests and benchmarks feed records through rawCh instead, whose closing ends
+// the loop as well; in production it is nil.
 //
 // Decoding and emission share one goroutine on purpose. Handing each pair to
 // a separate emit goroutine cost a goroutine park and wake per pair, which
@@ -321,12 +323,11 @@ func (e *eventLoop) handleAggregateDrainResult(result aggregateDrainResult) {
 //     produced (numSyscalls) is emitted and counted (numSyscallsAfterFilter),
 //     whichever way the loop stops;
 //   - a slow consumer stalls decoding directly, so backpressure reaches
-//     rawCh and, through it, the BPF ring buffer.
+//     the BPF ring buffer, which is the one buffer for it.
 //
-// rawCh itself stays buffered (see appconfig.DefaultChannelBufferSize), so
-// ring-buffer polling remains decoupled from decoding. Records still buffered
-// when ctx is cancelled are not abandoned: drainBacklogAtStop decodes them
-// first (bounded by count and time) and accounts for any it cannot.
+// Records still in the ring (or in rawCh) when ctx is cancelled are not
+// abandoned: drainAtStop decodes them first (bounded by count and time) and
+// accounts for any it cannot.
 func (e *eventLoop) processRawEvents(ctx context.Context, rawCh <-chan []byte) {
 	pairs := make(chan *event.Pair, pairChannelSlots)
 
@@ -346,6 +347,8 @@ func (e *eventLoop) processRawEvents(ctx context.Context, rawCh <-chan []byte) {
 			// and a warning the change left is raised (task x13).
 			e.probeChangeNoticed(pairs)
 			flush.armIfPending()
+		case <-e.ring.readyC():
+			e.consumeReadyRing(ctx, pairs, flush)
 		case raw, ok := <-rawCh:
 			if !ok {
 				e.releaseAllHeldRestarts(pairs)
@@ -358,8 +361,7 @@ func (e *eventLoop) processRawEvents(ctx context.Context, rawCh <-chan []byte) {
 			}
 		case <-ctx.Done():
 			e.notifyStatus("Stopping event loop")
-			// Also counts what the kernel ring still held at the stop.
-			e.drainBacklogAtStop(rawCh, pairs, flush)
+			e.drainAtStop(rawCh, pairs, flush)
 			// Rows still held for a possible continuation (restart_syscall
 			// or a re-execution) are emitted unchanged now, before run's
 			// deferred flushOutput writes the -plain buffer out (tasks fs2,
@@ -370,23 +372,40 @@ func (e *eventLoop) processRawEvents(ctx context.Context, rawCh <-chan []byte) {
 	}
 }
 
-// maxReadyBatch bounds how many records the loop takes from rawCh between two
-// looks at the flush timer and ctx (see consumeReadyRaw).
+// maxReadyBatch bounds how many records the loop takes from its source
+// between two looks at the flush timer (see consumeReadyRing).
 const maxReadyBatch = 256
 
-// consumeReadyRaw takes up to maxReadyBatch records that are already waiting
-// in rawCh, without blocking, and consumes each like the select case that
-// received the first one. Under load rawCh is rarely empty, and a select per
-// record (selectgo over the flush timer, rawCh and ctx) cost ~17% of ior's CPU
-// in -flamegraph mode and ~8% in -plain mode, next to the channel send on the
-// poll side (task 5s2); a plain non-blocking receive is far cheaper. The bound
-// keeps the flush timer waiting at most one batch (256 records, microseconds of
-// decoding), so a -plain row still leaves within plainFlushInterval plus that.
-// ctx is checked before every record (one atomic load): a cancelled run must
-// stop at once and hand over to drainBacklogAtStop, whose time budget exists
-// for a slow consumer, instead of finishing a whole batch first
-// (TestRunCountsBacklogItCannotDrainInTime). It reports false when rawCh was
-// closed, which ends the loop exactly as the select case does.
+// consumeReadyRing decodes the records the kernel ring holds, in place and at
+// most maxReadyBatch of them, so that the flush timer and the other cases of
+// processRawEvents' select wait microseconds at most. When it stops at the
+// bound it leaves the ring marked ready; when the ring is empty it has the next
+// record announced.
+//
+// ctx is checked before every record (one atomic load): a cancelled run hands
+// over to drainAtStop at once, whose time budget exists for a slow consumer.
+func (e *eventLoop) consumeReadyRing(ctx context.Context, pairs chan *event.Pair, flush *flushTimer) {
+	for range maxReadyBatch {
+		if ctx.Err() != nil {
+			return
+		}
+		raw, ok := e.ring.next()
+		if !ok {
+			e.ring.awaitRecords()
+			if err := e.ring.takePollError(); err != nil {
+				e.notifyWarningOrLog(fmt.Sprintf("no further events will be read: %v", err))
+			}
+			return
+		}
+		e.consumeRaw(raw, pairs, flush)
+	}
+	e.ring.moreReady()
+}
+
+// consumeReadyRaw is consumeReadyRing for rawCh: it takes up to maxReadyBatch
+// records that are already waiting there, without blocking (task 5s2). It
+// reports false when rawCh was closed, which ends the loop exactly as the
+// select case does.
 func (e *eventLoop) consumeReadyRaw(ctx context.Context, rawCh <-chan []byte, pairs chan *event.Pair, flush *flushTimer) bool {
 	for range maxReadyBatch {
 		if ctx.Err() != nil {
@@ -434,7 +453,9 @@ func (e *eventLoop) flushOutput() {
 
 // drainPairs emits the pair, if any, that the last raw record completed.
 func (e *eventLoop) drainPairs(pairs <-chan *event.Pair) {
-	for {
+	// len first: the decoder runs on this goroutine, so nothing can arrive in
+	// between, and most records complete no pair or exactly one.
+	for len(pairs) > 0 {
 		select {
 		case ep := <-pairs:
 			// Counted before emit, which hands the pair on and may recycle it.
@@ -470,24 +491,24 @@ func (e *eventLoop) processRawEvent(raw []byte, ch chan<- *event.Pair) {
 	e.applyRingProbeChanges()
 	e.numTracepoints++
 	evType := types.EventType(raw[0])
-	handler, ok := e.rawHandlers[evType]
-	if !ok {
+	handler := e.rawHandlers[evType]
+	if handler == nil {
 		e.notifyWarning(fmt.Sprintf("Dropped unhandled raw event type %d", evType))
 		return
 	}
 	handler(raw, ch)
 }
 
+// eventTypeSlots is the number of values the event type byte of a record has.
+const eventTypeSlots = 256
+
 // initRawHandlers registers all BPF event-type dispatch callbacks from the
-// runtime event-kind table. It is idempotent: a second call after the map is
-// populated is a no-op.
+// runtime event-kind table. It is idempotent: a second call is a no-op.
 func (e *eventLoop) initRawHandlers() {
-	if e.rawHandlers == nil {
-		e.rawHandlers = make(map[types.EventType]rawEventHandler)
-	}
-	if len(e.rawHandlers) != 0 {
+	if e.rawHandlers != nil {
 		return
 	}
+	e.rawHandlers = new([eventTypeSlots]rawEventHandler)
 	for _, rawEvent := range rawRuntimeEvents() {
 		e.rawHandlers[rawEvent.eventType] = e.rawRuntimeEventHandler(rawEvent)
 	}
@@ -823,11 +844,11 @@ func (e *eventLoop) finalizeTracepointPair(ep *event.Pair) {
 // table's FdFile is live: a later fcntl(F_SETFL) through any duplicate of the
 // same open file description rewrites the status word they share (task nr2), so
 // the pair must not keep a Dup (which shares it) but a Detach (which owns its
-// copy).
+// copy). The pair owns the snapshot's memory, so a row costs no allocation.
 func (e *eventLoop) freezePairForEmission(ep *event.Pair) {
 	fdFile, ok := ep.File.(*file.FdFile)
 	if !ok {
 		return
 	}
-	ep.File = fdFile.Detach()
+	ep.SetFileSnapshot(fdFile)
 }

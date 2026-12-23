@@ -20,6 +20,7 @@ import (
 	"git.buetow.org/ior/internal/statsengine"
 	"git.buetow.org/ior/internal/streamrow"
 	"git.buetow.org/ior/internal/tracepoints"
+	"git.buetow.org/ior/internal/types"
 
 	bpf "github.com/aquasecurity/libbpfgo"
 )
@@ -819,6 +820,53 @@ func guardBrokenPipe(cfg flags.Config) {
 	signal.Notify(make(chan os.Signal, 1), syscall.SIGPIPE)
 }
 
+// tracedSyscalls answers, once per row, whether the row's syscall is traced at
+// the moment. The probe manager's own answer takes its lock and a lookup by
+// name, so it is kept per trace ID until the probe set changes. It belongs to
+// the event-loop goroutine.
+type tracedSyscalls struct {
+	mgr     *probemanager.Manager
+	gen     uint64
+	answers []tracedAnswer // by trace ID
+}
+
+// maxTracedAnswers bounds the table by far more than the kernel has syscall
+// tracepoints, against an ID that is not one.
+const maxTracedAnswers = 1 << 16
+
+type tracedAnswer uint8
+
+const (
+	tracedUnknown tracedAnswer = iota
+	tracedYes
+	tracedNo
+)
+
+func (t *tracedSyscalls) has(id types.TraceId) bool {
+	if id >= maxTracedAnswers {
+		return t.ask(id) // no trace ID of ior's
+	}
+	if gen := t.mgr.ActiveGen(); gen != t.gen {
+		t.gen = gen
+		clear(t.answers)
+	}
+	if int(id) >= len(t.answers) {
+		t.answers = append(t.answers, make([]tracedAnswer, int(id)+1-len(t.answers))...)
+	}
+	if t.answers[id] == tracedUnknown {
+		t.answers[id] = tracedNo
+		if t.ask(id) {
+			t.answers[id] = tracedYes
+		}
+	}
+	return t.answers[id] == tracedYes
+}
+
+func (t *tracedSyscalls) ask(id types.TraceId) bool {
+	name := id.Name()
+	return t.mgr.IsActive(name) || rawSyscallTracedByPrototype(name)
+}
+
 func configureEventLoopOutput(el *eventLoop, mgr *probemanager.Manager, configure func(*eventLoop)) {
 	if configure != nil {
 		configure(el)
@@ -832,10 +880,10 @@ func configureEventLoopOutput(el *eventLoop, mgr *probemanager.Manager, configur
 	//
 	// The syscalls of the raw syscall prototype (IOR_RAW_SYSCALLS, task 703)
 	// are not in the manager at all, so they pass on its say-so instead.
+	traced := tracedSyscalls{mgr: mgr}
 	el.WrapPrintCallback(func(next func(*event.Pair)) func(*event.Pair) {
 		return func(ep *event.Pair) {
-			name := ep.EnterEv.GetTraceId().Name()
-			if !mgr.IsActive(name) && !rawSyscallTracedByPrototype(name) {
+			if !traced.has(ep.EnterEv.GetTraceId()) {
 				ep.Recycle()
 				return
 			}
@@ -916,6 +964,7 @@ func runTraceLoop(infra *traceInfra, verbose bool, configure func(*eventLoop), l
 
 	stopTargetWatch := startTargetLivenessWatcher(infra, verbose)
 	startTime := time.Now()
+	infra.el.ring = infra.ring
 	infra.el.run(infra.ctx, infra.ch)
 	totalDuration := time.Since(startTime)
 	<-watcherDone
@@ -1060,6 +1109,9 @@ func traceResult(el *eventLoop, finaliseErr error) error {
 // use" were all a mis-permuted arm, and the arms were the place a newly added
 // setup step had to remember to appear in four times over.
 type traceInfra struct {
+	// ring is what the event loop reads the run's records from. ch is the
+	// source tests feed instead; production leaves it nil.
+	ring      *eventRing
 	ch        <-chan []byte
 	ctx       context.Context
 	cancel    context.CancelFunc
@@ -1073,7 +1125,7 @@ type traceInfra struct {
 	// spell out as an explicit nil argument to closeTraceInfra. rb is typed as
 	// the interface so an absent ring buffer stays a true nil instead of a
 	// typed nil pointer, which would defeat that function's nil checks -
-	// (*bpf.RingBuffer).Stop dereferences its receiver immediately.
+	// (*eventRing).Stop dereferences its receiver immediately.
 	//
 	// mgr above may stay a concrete pointer only because the cleanup captures
 	// the local, which setupBPFModule never returns nil alongside a nil error.
@@ -1510,9 +1562,8 @@ func newTraceInfra(mgr *probemanager.Manager, reporter *runtime.TraceShutdownRep
 	}
 }
 
-// setupRuntime builds the post-attach runtime of a run - event channel and
-// ring buffer, trace context and profiling - on top of an already loaded BPF
-// module. Each resource is stored or registered for Close the moment it
+// setupRuntime builds the post-attach runtime of a run - the event ring, trace
+// context and profiling - on top of an already loaded BPF module. Each resource is stored or registered for Close the moment it
 // exists; on error the caller closes infra, which then releases exactly what
 // was built.
 func (in *traceInfra) setupRuntime(
@@ -1522,11 +1573,11 @@ func (in *traceInfra) setupRuntime(
 	started chan<- struct{},
 	logln func(...any),
 ) error {
-	eventCh, rb, err := setupEventChannel(bpfModule)
+	ring, err := openEventRing(bpfModule)
 	if err != nil {
 		return err
 	}
-	in.ch, in.rb = eventCh, rb
+	in.ring, in.rb = ring, ring
 
 	in.ctx, in.cancel, in.stopSignals = setupTraceContext(parentCtx, cfg, logln)
 
@@ -1545,7 +1596,7 @@ func (in *traceInfra) setupRuntime(
 
 // newTraceEventLoop builds the event loop and wires its kernel-side data
 // sources. Every fallible step of the event-loop construction lives here (the
-// other post-attach steps, setupEventChannel and setupProfiling, can fail too
+// other post-attach steps, openEventRing and setupProfiling, can fail too
 // and stay in setupTraceInfra above), so that this is the last thing that can
 // fail before the trace-started signal: an invalid filter (newEventLoop) or a BPF object without
 // syscall_aggregate_map (newSyscallAggregateConsumer) used to fail after the
@@ -1563,7 +1614,6 @@ func newTraceEventLoop(cfg flags.Config, bpfModule *bpf.Module, warnSetup func(.
 	el.aggregateSrc = aggregateSrc
 	// Deliberately non-fatal, see attachRingbufDropCounter.
 	attachRingbufDropCounter(el, bpfModule, warnSetup)
-	attachRingbufUnreadReader(el, bpfModule, warnSetup)
 	attachRestartPendingMap(el, bpfModule)
 	return el, nil
 }
@@ -1692,9 +1742,9 @@ type moduleCloser interface {
 }
 
 // closeTraceInfra tears down trace infrastructure in the canonical order:
-// stop ring-buffer polling first (it is idempotent; the module Close also
-// releases the underlying C ring buffer), detach probes, release bindings,
-// close the module, then stop signal handling. Collaborators that a failed
+// stop and unmap the event ring first (it is idempotent, and has to come
+// before the module Close, which closes the descriptor it polls), detach
+// probes, release bindings, close the module, then stop signal handling. Collaborators that a failed
 // setup step has not created yet must be passed as explicit nil (a typed nil
 // pointer would defeat the nil checks). Probe-detach failures are routed to
 // logErr instead of being propagated, so an in-flight setup error stays the

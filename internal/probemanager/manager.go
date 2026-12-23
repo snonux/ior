@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"slices"
 	"sync"
+	"sync/atomic"
 )
 
 // Link abstracts an attached tracepoint link.
@@ -142,6 +143,8 @@ type Manager struct {
 	attacher Attacher
 	probes   map[string]*probeEntry
 	closed   bool
+	// activeGen counts the changes of what IsActive answers (ActiveGen).
+	activeGen atomic.Uint64
 	// changeHook is told of every runtime change of a probe pair (see
 	// SetChangeHook); nil until someone listens.
 	changeHook func(Change)
@@ -546,7 +549,7 @@ func (m *Manager) storeAttach(syscall string, enterLink, exitLink Link, attachEr
 	entry.enterLink = enterLink
 	entry.exitLink = exitLink
 	entry.lastErr = attachErr
-	entry.active = enterLink != nil || exitLink != nil
+	m.setActiveLocked(entry, enterLink != nil || exitLink != nil)
 	return true, nil
 }
 
@@ -658,7 +661,7 @@ func detachError(syscall string, enterErr, exitErr error) error {
 func (m *Manager) commitDetach(entry *probeEntry, destroyed bool, detachErr error) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
-	entry.active = false
+	m.setActiveLocked(entry, false)
 	if destroyed {
 		entry.lastErr = detachErr
 	}
@@ -705,6 +708,23 @@ func (m *Manager) ActiveCount() (active, total int) {
 		}
 	}
 	return active, total
+}
+
+// setActiveLocked records whether entry's probes are attached. Callers hold
+// m.mu.
+func (m *Manager) setActiveLocked(entry *probeEntry, active bool) {
+	entry.active = active
+	m.activeGen.Add(1)
+}
+
+// ActiveGen changes whenever an answer of IsActive does. The event loop asks
+// IsActive for every row; it keeps the answers until this number moves on.
+// Read it before asking: an answer is then never older than its number.
+func (m *Manager) ActiveGen() uint64 {
+	if m == nil {
+		return 0
+	}
+	return m.activeGen.Load()
 }
 
 // IsActive reports whether the syscall probe is currently active.
@@ -880,7 +900,7 @@ func (m *Manager) detachProbeEntry(item pairEntry) error {
 
 	m.mu.Lock()
 	enterLink, exitLink := item.entry.takeLinks()
-	item.entry.active = false
+	m.setActiveLocked(item.entry, false)
 	m.mu.Unlock()
 	if enterLink == nil && exitLink == nil {
 		return nil

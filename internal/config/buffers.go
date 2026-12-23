@@ -1,10 +1,6 @@
 package config
 
 const (
-	// DefaultChannelBufferSize is the shared default for high-volume trace and
-	// TUI event channels.
-	DefaultChannelBufferSize = 4096
-
 	// DefaultEventMapSize is the default size, in BYTES, of the BPF event ring
 	// buffer (event_map). It equals the max_entries that internal/c/maps.h
 	// declares (1 << 24, pinned by TestDefaultEventMapSizeMatchesMapsH), so the

@@ -97,8 +97,8 @@ func TestCommResolverSetCachedEvictsOldestEntries(t *testing.T) {
 	}
 	resolver.mu.RLock()
 	defer resolver.mu.RUnlock()
-	if got := len(resolver.commAges); got != 2 {
-		t.Fatalf("comm LRU metadata size = %d, want 2", got)
+	if got := len(resolver.comms); got != 2 {
+		t.Fatalf("cached comms = %d, want 2", got)
 	}
 }
 

@@ -75,7 +75,7 @@ func filledRawChannel(stream [][]byte) chan []byte {
 func unhandledRawRecord(t *testing.T, el *eventLoop) []byte {
 	t.Helper()
 	for b := 255; b >= 0; b-- {
-		if _, ok := el.rawHandlers[types.EventType(b)]; !ok {
+		if el.rawHandlers[types.EventType(b)] == nil {
 			return []byte{byte(b)}
 		}
 	}
@@ -210,7 +210,7 @@ func TestRunDoesNotDecodeAheadOfEmission(t *testing.T) {
 
 // TestRunStopsPromptlyAfterCancel pins what a cancelled run does with the raw
 // backlog: it decodes the records already buffered at the cancel (bounded by
-// the snapshot taken then, see drainBacklogAtStop) and stops. Everything still
+// the snapshot taken then, see drainAtStop) and stops. Everything still
 // happens inside run(), so nothing is emitted after it returned - what a TUI
 // restart (tracer.stop() then resetStreamBuffer) could otherwise leak into the
 // next session, as a buffered handoff did. Whether the select or the drain

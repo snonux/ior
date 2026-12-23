@@ -286,7 +286,7 @@ func TestBpfCommandReturnsFDAllowlist(t *testing.T) {
 
 func TestInitRawHandlersRegistersBpfEvent(t *testing.T) {
 	el := mustNewEventLoop(t, eventLoopConfig{})
-	if _, ok := el.rawHandlers[types.ENTER_BPF_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_BPF_EVENT] == nil {
 		t.Fatal("ENTER_BPF_EVENT handler is not registered")
 	}
 }
