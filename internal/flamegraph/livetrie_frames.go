@@ -11,7 +11,11 @@ package flamegraph
 // name only when it creates a node) and the "path" field is split in place
 // by appendPathFrames.
 func buildFrames(record IterRecord, fields []string) []string {
-	frames := make([]string, 0, len(fields)+4)
+	return appendFrames(make([]string, 0, len(fields)+4), record, fields)
+}
+
+// appendFrames appends the frames of record to frames.
+func appendFrames(frames []string, record IterRecord, fields []string) []string {
 	for _, fieldName := range fields {
 		if fieldName == "path" {
 			frames = appendPathFrames(frames, record.Path)

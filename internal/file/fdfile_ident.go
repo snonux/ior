@@ -1,7 +1,6 @@
 package file
 
 import (
-	"fmt"
 	"os"
 	"strconv"
 	"strings"
@@ -121,7 +120,7 @@ func NewFdWithPidIdent(fd int32, pid uint32) (f *FdFile, stable bool) {
 // newFdWithIdentIn is NewFdWithPidIdent on the procfs directory dir of the
 // process (a test supplies its own).
 func newFdWithIdentIn(dir string, fd int32) (*FdFile, bool) {
-	link := fmt.Sprintf("%s/fd/%d", dir, fd)
+	link := procFdPath(dir, "/fd/", fd)
 	name, err := os.Readlink(link)
 	if err != nil {
 		return NewUnresolvedFd(fd), true
@@ -153,15 +152,12 @@ func identOfAnswer(data []byte, link, name string) (uint32, bool) {
 // parseInodeFromFdInfo returns the inode number of the "ino:" line of an
 // fdinfo file, or false when there is none or it is malformed.
 func parseInodeFromFdInfo(data []byte) (uint64, bool) {
-	for line := range strings.SplitSeq(string(data), "\n") {
-		value, ok := strings.CutPrefix(line, "ino:")
-		if !ok {
-			continue
-		}
-		ino, err := strconv.ParseUint(strings.TrimSpace(value), 10, 64)
-		return ino, err == nil
+	value, ok := fdInfoField(data, "ino:")
+	if !ok {
+		return 0, false
 	}
-	return 0, false
+	ino, err := strconv.ParseUint(strings.TrimSpace(value), 10, 64)
+	return ino, err == nil
 }
 
 // LeafPrefix starts the name of a file ior knows only the last path component

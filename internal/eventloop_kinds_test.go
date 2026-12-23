@@ -45,7 +45,7 @@ func TestRawSyscallPathRejectsALifecycleOnlyControlRecord(t *testing.T) {
 func TestHandleTracepointExitDispatchesViaRuntimeKindRegistry(t *testing.T) {
 	el := mustNewEventLoop(t, eventLoopConfig{})
 	called := false
-	el.exitHandlers = map[types.EventType]runtimeExitHandler{
+	el.exitHandlers = &[eventTypeSlots]runtimeExitHandler{
 		types.ENTER_FD_EVENT: func(_ *eventLoop, ep *event.Pair) bool {
 			called = true
 			ep.Comm = "registry"

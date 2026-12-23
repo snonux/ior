@@ -7,7 +7,6 @@ import (
 	"os"
 	"sync"
 
-	appconfig "git.buetow.org/ior/internal/config"
 	"git.buetow.org/ior/internal/flags"
 	"git.buetow.org/ior/internal/probemanager"
 	"git.buetow.org/ior/internal/tracepoints"
@@ -734,23 +733,6 @@ func attachHandProbe(attacher probemanager.Attacher, progName, probeName string,
 			}
 		})
 	}
-}
-
-// setupEventChannel initialises the BPF ring-buffer and returns both the event
-// channel and the ring-buffer handle. The caller must call rb.Stop() when the
-// trace ends (before bpfModule.Close()) to promptly halt the background polling
-// goroutine. bpfModule.Close() also closes all ring buffers it owns, which is
-// what frees the C ring_buffer struct (Stop does not), but only calling Stop()
-// first ensures the goroutine exits without waiting for the module teardown
-// path.
-func setupEventChannel(bpfModule *bpf.Module) (chan []byte, *bpf.RingBuffer, error) {
-	ch := make(chan []byte, appconfig.DefaultChannelBufferSize)
-	rb, err := bpfModule.InitRingBuf("event_map", ch)
-	if err != nil {
-		return nil, nil, err
-	}
-	rb.Poll(300)
-	return ch, rb, nil
 }
 
 // --- compile-time interface satisfaction assertions ---

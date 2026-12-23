@@ -49,9 +49,11 @@ const NoFileName = "N:file"
 type Pair struct {
 	EnterEv, ExitEv Event
 	File            file.File
-	Comm            string
-	Duration        uint64
-	DurationToPrev  uint64
+	// fileSnapshot is what File points to after SetFileSnapshot.
+	fileSnapshot   file.FdFile
+	Comm           string
+	Duration       uint64
+	DurationToPrev uint64
 	// FirstOnTID reports that no previous pair was known for the TID when the
 	// durations were calculated, so DurationToPrev is 0 by definition rather
 	// than a measured gap. Consumers that average or bucket gaps skip it.
@@ -152,9 +154,19 @@ func (c EpollCtl) OpName() string {
 // with every other field zeroed, ready for the matching exit event.
 func NewPair(enterEv Event) *Pair {
 	e := poolOfEventPairs.Get().(*Pair)
-	// Zero all fields via struct literal to prevent stale data from previous pool reuse.
-	*e = Pair{EnterEv: enterEv}
+	e.EnterEv = enterEv // the rest is zero: Recycle cleared it
 	return e
+}
+
+// SetFileSnapshot makes File a snapshot of f that f's later changes do not
+// reach (file.FdFile.Detach), kept in the pair itself. It is valid as long as
+// the pair is: a consumer that outlives Recycle takes the strings, not File.
+func (e *Pair) SetFileSnapshot(f *file.FdFile) {
+	if f == nil {
+		return
+	}
+	f.DetachInto(&e.fileSnapshot)
+	e.File = &e.fileSnapshot
 }
 
 // CalculateDurations derives the pair's latency (exit minus enter time) and

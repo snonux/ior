@@ -125,7 +125,7 @@ struct {
 
 // ringbuf_drop_map counts events lost because bpf_ringbuf_reserve() found
 // event_map full. A full ring buffer is the kernel-side symptom of userspace
-// backpressure (the libbpfgo ring-buffer callback blocks on a full Go channel),
+// backpressure (the event loop decodes slower than the traced tasks produce),
 // and without this counter those losses are completely silent.
 //
 // PERCPU_ARRAY with a single slot: the increment sits on the hot drop path, so

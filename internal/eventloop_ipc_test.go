@@ -351,16 +351,16 @@ func TestEventfdDescriptorNameByTraceID(t *testing.T) {
 
 func TestInitRawHandlersRegistersIPCEvents(t *testing.T) {
 	el := mustNewEventLoop(t, eventLoopConfig{})
-	if _, ok := el.rawHandlers[types.ENTER_PIPE_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_PIPE_EVENT] == nil {
 		t.Fatal("ENTER_PIPE_EVENT handler is not registered")
 	}
-	if _, ok := el.rawHandlers[types.EXIT_PIPE_EVENT]; !ok {
+	if el.rawHandlers[types.EXIT_PIPE_EVENT] == nil {
 		t.Fatal("EXIT_PIPE_EVENT handler is not registered")
 	}
-	if _, ok := el.rawHandlers[types.ENTER_EVENTFD_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_EVENTFD_EVENT] == nil {
 		t.Fatal("ENTER_EVENTFD_EVENT handler is not registered")
 	}
-	if _, ok := el.rawHandlers[types.EXIT_EVENTFD_EVENT]; !ok {
+	if el.rawHandlers[types.EXIT_EVENTFD_EVENT] == nil {
 		t.Fatal("EXIT_EVENTFD_EVENT handler is not registered")
 	}
 }

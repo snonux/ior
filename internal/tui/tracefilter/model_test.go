@@ -635,3 +635,31 @@ func TestModelOpenFlagsField(t *testing.T) {
 		t.Fatalf("typo applied as %v", got)
 	}
 }
+
+// TestModelReportsIgnoredNumbers: a number that does not parse is dropped on
+// apply, so its row has to say so instead of showing it like an active filter.
+func TestModelReportsIgnoredNumbers(t *testing.T) {
+	for _, tc := range []struct {
+		field fieldKey
+		value string
+		want  string // "" when the value is a filter
+	}{
+		{fieldBytes, "4k", `(ignored: "4k" is not a whole number)`},
+		{fieldPID, "1.5", `(ignored: "1.5" is not a whole number)`},
+		{fieldLatency, "fast", `(ignored: "fast" is not a duration (10ms))`},
+		{fieldBytes, "4096", ""},
+		{fieldLatency, "1.5ms", ""},
+		{fieldGap, "", ""},
+		{fieldComm, "4k", ""},
+	} {
+		m := NewModel().Open(globalfilter.Filter{})
+		m.activeField = int(tc.field)
+		m = m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+		m = m.Update(tea.PasteMsg{Content: tc.value})
+		m = m.Update(tea.KeyPressMsg{Code: tea.KeyEnter})
+		view := m.View(100, 40)
+		if tc.want == "" && strings.Contains(view, "ignored") || !strings.Contains(view, tc.want) {
+			t.Errorf("field %d = %q: want %q in\n%s", tc.field, tc.value, tc.want, view)
+		}
+	}
+}

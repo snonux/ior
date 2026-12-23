@@ -64,7 +64,7 @@ func TestConsumeReadyRawReportsAClosedChannelAfterTheBacklog(t *testing.T) {
 }
 
 // A cancelled context stops the batch before it takes a record: the stop path
-// (drainBacklogAtStop) owns the backlog then, with its own time budget.
+// (drainAtStop) owns the backlog then, with its own time budget.
 func TestConsumeReadyRawStopsAtACancelledContext(t *testing.T) {
 	el := newPairEvictionEventLoop(t)
 	ch := readyRawChannel(t, 5, 8)

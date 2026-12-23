@@ -16,7 +16,7 @@ import (
 // and RingBuffer.Stop then threw the backlog away uncounted. The select picks
 // between a ready record and a ready ctx.Done() at random, so how many records
 // the main loop and how many the drain consume varies; the sum must not.
-// TestDrainBacklogAtStopDecodesEverythingBuffered isolates the drain itself.
+// TestDrainAtStopDecodesEverythingBuffered isolates the drain itself.
 func TestRunDrainsBacklogBufferedAtCancel(t *testing.T) {
 	const n = 300
 	el := newEmitOrderEventLoop(t)
@@ -48,16 +48,16 @@ func TestRunDrainsBacklogBufferedAtCancel(t *testing.T) {
 }
 
 // newDrainHarness returns an event loop with a pairs channel as processRawEvents
-// makes it, for tests that call drainBacklogAtStop directly: through run() the
+// makes it, for tests that call drainAtStop directly: through run() the
 // select would hand a random share of the backlog to the main loop first.
 func newDrainHarness(t *testing.T) (*eventLoop, chan *event.Pair) {
 	t.Helper()
 	return newEmitOrderEventLoop(t), make(chan *event.Pair, 1)
 }
 
-// TestDrainBacklogAtStopDecodesEverythingBuffered runs the drain alone: every
+// TestDrainAtStopDecodesEverythingBuffered runs the drain alone: every
 // buffered record is decoded, every pair emitted in order, nothing discarded.
-func TestDrainBacklogAtStopDecodesEverythingBuffered(t *testing.T) {
+func TestDrainAtStopDecodesEverythingBuffered(t *testing.T) {
 	const n = 64
 	el, pairs := newDrainHarness(t)
 	rawCh := filledRawChannel(syncPairStream(t, 0, n))
@@ -67,7 +67,7 @@ func TestDrainBacklogAtStopDecodesEverythingBuffered(t *testing.T) {
 		ep.Recycle()
 	})
 
-	el.drainBacklogAtStop(rawCh, pairs, nil)
+	el.drainAtStop(rawCh, pairs, nil)
 
 	requireOrderedPairs(t, times, n)
 	requireEveryProducedPairEmitted(t, el, n, 2*n)
@@ -76,11 +76,11 @@ func TestDrainBacklogAtStopDecodesEverythingBuffered(t *testing.T) {
 	}
 }
 
-// TestDrainBacklogAtStopIsBoundedByTheBacklogAtStop pins that only the records
+// TestDrainAtStopIsBoundedByTheBacklogAtStop pins that only the records
 // buffered at the stop are drained. The consumer refills rawCh from inside the
 // drain (the probes stay attached until run returned), which a drain that
 // chased the producer would follow forever; here the refill is left untouched.
-func TestDrainBacklogAtStopIsBoundedByTheBacklogAtStop(t *testing.T) {
+func TestDrainAtStopIsBoundedByTheBacklogAtStop(t *testing.T) {
 	const n, refill = 50, 40
 	el, pairs := newDrainHarness(t)
 	stream := syncPairStream(t, 0, n)
@@ -100,7 +100,7 @@ func TestDrainBacklogAtStopIsBoundedByTheBacklogAtStop(t *testing.T) {
 		ep.Recycle()
 	})
 
-	el.drainBacklogAtStop(rawCh, pairs, nil)
+	el.drainAtStop(rawCh, pairs, nil)
 
 	if el.numTracepoints != uint(len(stream)) {
 		t.Fatalf("numTracepoints = %d, want the %d records buffered at the stop", el.numTracepoints, len(stream))
@@ -160,10 +160,10 @@ func TestRunCountsBacklogItCannotDrainInTime(t *testing.T) {
 	}
 }
 
-// TestDrainBacklogAtStopSkipsAfterOutputFailure pins the failed-output branch:
+// TestDrainAtStopSkipsAfterOutputFailure pins the failed-output branch:
 // rows of a dead stdout have nowhere to go, so the drain decodes nothing and
 // the whole backlog is reported as discarded rather than silently dropped.
-func TestDrainBacklogAtStopSkipsAfterOutputFailure(t *testing.T) {
+func TestDrainAtStopSkipsAfterOutputFailure(t *testing.T) {
 	const n = 20
 	el, pairs := newDrainHarness(t)
 	el.outputErr = errors.New("broken pipe")
@@ -177,7 +177,7 @@ func TestDrainBacklogAtStopSkipsAfterOutputFailure(t *testing.T) {
 	var warnings []string
 	el.SetWarningCallback(func(msg string) { warnings = append(warnings, msg) })
 
-	el.drainBacklogAtStop(rawCh, pairs, nil)
+	el.drainAtStop(rawCh, pairs, nil)
 
 	if emitted != 0 || el.numTracepoints != 0 {
 		t.Fatalf("decoded %d records, emitted %d pairs after the output failed", el.numTracepoints, emitted)
@@ -190,14 +190,14 @@ func TestDrainBacklogAtStopSkipsAfterOutputFailure(t *testing.T) {
 	}
 }
 
-// TestDrainBacklogAtStopWithEmptyChannelIsQuiet is the negative: nothing
+// TestDrainAtStopWithEmptyChannelIsQuiet is the negative: nothing
 // buffered means nothing discarded and no warning.
-func TestDrainBacklogAtStopWithEmptyChannelIsQuiet(t *testing.T) {
+func TestDrainAtStopWithEmptyChannelIsQuiet(t *testing.T) {
 	el, pairs := newDrainHarness(t)
 	var warnings []string
 	el.SetWarningCallback(func(msg string) { warnings = append(warnings, msg) })
 
-	el.drainBacklogAtStop(make(chan []byte, 4), pairs, nil)
+	el.drainAtStop(make(chan []byte, 4), pairs, nil)
 
 	if el.numDiscardedAtStop != 0 || len(warnings) != 0 || el.numTracepoints != 0 {
 		t.Fatalf("discarded %d, warnings %q, tracepoints %d; want all quiet", el.numDiscardedAtStop, warnings, el.numTracepoints)

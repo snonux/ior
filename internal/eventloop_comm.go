@@ -56,6 +56,7 @@ const resolveCommTimeout = time.Second
 type commEntry struct {
 	comm  string
 	epoch uint64
+	age   uint64 // when the entry was last used, for LRU eviction
 	stale bool
 }
 
@@ -69,14 +70,23 @@ type lookupState struct {
 }
 
 type commResolver struct {
-	comms map[uint32]commEntry
+	// comms holds pointers so that an entry is updated in place: the loop looks
+	// two of them up per syscall and only ages them.
+	comms map[uint32]*commEntry
+	// lastTid and last remember the entry looked up last (entryLocked). Records
+	// come in runs of one thread, so most lookups are for it. last is nil when
+	// there is none; whoever deletes from comms resets it.
+	lastTid uint32
+	last    *commEntry
+	// spare is the entry evicted last, for the next new tid: on a host that
+	// churns threads an eviction and an insertion alternate.
+	spare *commEntry
 
-	mu       sync.RWMutex
+	mu       sync.Mutex
 	pending  map[uint32]struct{}
 	closed   bool
-	commAges map[uint32]uint64 // insertion/access order per TID, for comms LRU eviction
-	commAge  uint64            // monotonic counter for comms LRU ordering
-	maxComms int               // max cached comms before pruning; 0 = default
+	commAge  uint64 // monotonic counter for comms LRU ordering
+	maxComms int    // max cached comms before pruning; 0 = default
 
 	// staleGen counts the markAllStale sweeps applied to the cache. It is a
 	// resolver-wide counter rather than a per-entry flag because the entry a
@@ -116,11 +126,11 @@ func newCommResolver(comms map[uint32]string) *commResolver {
 		comms = make(map[uint32]string)
 	}
 	r := &commResolver{
-		comms:   make(map[uint32]commEntry, len(comms)),
+		comms:   make(map[uint32]*commEntry, len(comms)),
 		pending: make(map[uint32]struct{}),
 	}
 	for tid, comm := range comms {
-		r.comms[tid] = commEntry{comm: comm}
+		r.comms[tid] = &commEntry{comm: comm}
 	}
 	r.ensureCommsAllocated()
 	r.ensureLookupConfig()
@@ -157,13 +167,7 @@ func (r *commResolver) setDefaultWarningFn(fn func(string)) {
 // oldest-first (0) so they evict before freshly touched entries.
 func (r *commResolver) ensureCommsAllocated() {
 	if r.comms == nil {
-		r.comms = make(map[uint32]commEntry)
-	}
-	if r.commAges == nil {
-		r.commAges = make(map[uint32]uint64, len(r.comms))
-		for tid := range r.comms {
-			r.commAges[tid] = 0
-		}
+		r.comms = make(map[uint32]*commEntry)
 	}
 }
 
@@ -185,9 +189,9 @@ func (r *commResolver) ensureLookupConfig() {
 
 func (r *commResolver) startLookupWorkers() {
 	r.ensureLookupConfig()
-	r.mu.RLock()
+	r.mu.Lock()
 	closed := r.closed
-	r.mu.RUnlock()
+	r.mu.Unlock()
 	if closed {
 		return
 	}
@@ -230,8 +234,8 @@ func (r *commResolver) lookupWorker() {
 // isClosed reports whether shutdown has begun, so the worker loop can drain
 // the remaining queue items without paying for their procfs reads.
 func (r *commResolver) isClosed() bool {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	return r.closed
 }
 
@@ -240,10 +244,10 @@ func (r *commResolver) isClosed() bool {
 // generation, the resolver-wide staleness-sweep generation, and the tid's
 // exit-eviction generation.
 func (r *commResolver) sampleLookupState(tid uint32) lookupState {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	return lookupState{
-		epoch:    r.comms[tid].epoch,
+		epoch:    r.epochLocked(tid),
 		staleGen: r.staleGen,
 		evictGen: r.evictedLookups[tid],
 	}
@@ -288,15 +292,10 @@ func (r *commResolver) storeLookupResult(tid uint32, comm string, state lookupSt
 	if evicted != state.evictGen {
 		return
 	}
-	if r.comms[tid].epoch != state.epoch {
+	if r.epochLocked(tid) != state.epoch {
 		return
 	}
-	r.setCommLocked(tid, comm)
-	if r.staleGen != state.staleGen {
-		entry := r.comms[tid]
-		entry.stale = true
-		r.comms[tid] = entry
-	}
+	r.setCommLocked(tid, comm).stale = r.staleGen != state.staleGen
 }
 
 func (r *commResolver) seedTrackedPidComm(pidFilter int) {
@@ -353,12 +352,12 @@ func (r *commResolver) cached(tid uint32) (string, bool) {
 func (r *commResolver) lookupCached(tid uint32) (comm string, ok, stale bool) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	entry, ok := r.comms[tid]
-	if !ok {
+	entry := r.entryLocked(tid)
+	if entry == nil {
 		return "", false, false
 	}
 	// Refresh the LRU age on use so active TIDs stay cached.
-	r.touchCommLocked(tid)
+	r.touchCommLocked(entry)
 	return entry.comm, true, entry.stale
 }
 
@@ -385,12 +384,11 @@ func (r *commResolver) markAllStale() int {
 	// yet - is re-flagged by storeLookupResult when it lands.
 	r.staleGen++
 	marked := 0
-	for tid, entry := range r.comms {
+	for _, entry := range r.comms {
 		if entry.stale {
 			continue
 		}
 		entry.stale = true
-		r.comms[tid] = entry
 		marked++
 	}
 	return marked
@@ -409,15 +407,14 @@ func (r *commResolver) refreshStaleComm(tid uint32) {
 
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	entry, ok := r.comms[tid]
-	if !ok || !entry.stale {
+	entry := r.entryLocked(tid)
+	if entry == nil || !entry.stale {
 		return
 	}
 	if !r.enqueueLookupLocked(tid) {
 		return
 	}
 	entry.stale = false
-	r.comms[tid] = entry
 }
 
 // evictTid drops the cached command name of a task the kernel reported as
@@ -461,13 +458,17 @@ func (r *commResolver) evictTid(tid uint32) {
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	_, cached := r.comms[tid]
+	entry, cached := r.comms[tid]
 	_, inFlight := r.pending[tid]
 	if !cached && !inFlight {
 		return
 	}
 	delete(r.comms, tid)
-	delete(r.commAges, tid)
+	r.last = nil
+	if cached {
+		*entry = commEntry{}
+		r.spare = entry
+	}
 	if inFlight {
 		if r.evictedLookups == nil {
 			r.evictedLookups = make(map[uint32]uint64)
@@ -485,17 +486,43 @@ func (r *commResolver) setCached(tid uint32, comm string) {
 	r.mu.Unlock()
 }
 
-// setCommLocked stores comm for tid, refreshes its LRU age, and prunes the
-// cache when over the limit. Callers must hold r.mu.
-func (r *commResolver) setCommLocked(tid uint32, comm string) {
-	r.ensureCommsAllocated()
-	r.commAge++
+// entryLocked returns tid's entry, or nil. Callers must hold r.mu.
+func (r *commResolver) entryLocked(tid uint32) *commEntry {
+	if r.last != nil && r.lastTid == tid {
+		return r.last
+	}
 	entry := r.comms[tid]
+	if entry != nil {
+		r.lastTid, r.last = tid, entry
+	}
+	return entry
+}
+
+// epochLocked is the epoch of tid's entry, 0 without one. It is for the lookup
+// workers, whose tids are not the loop's run, so it leaves last alone.
+func (r *commResolver) epochLocked(tid uint32) uint64 {
+	if entry := r.comms[tid]; entry != nil {
+		return entry.epoch
+	}
+	return 0
+}
+
+// setCommLocked stores comm for tid, refreshes its LRU age, prunes the cache
+// when over the limit, and returns the entry. Callers must hold r.mu.
+func (r *commResolver) setCommLocked(tid uint32, comm string) *commEntry {
+	entry := r.entryLocked(tid)
+	if entry == nil {
+		r.ensureCommsAllocated()
+		if entry, r.spare = r.spare, nil; entry == nil {
+			entry = &commEntry{}
+		}
+		r.comms[tid] = entry
+	}
 	entry.comm = comm
 	entry.stale = false
-	r.comms[tid] = entry
-	r.commAges[tid] = r.commAge
+	r.touchCommLocked(entry)
 	r.pruneCommsLocked()
+	return entry
 }
 
 // setCachedFromKernel stores a command name the kernel itself reported for tid
@@ -523,23 +550,19 @@ func (r *commResolver) setCachedFromKernel(tid uint32, comm string) {
 
 // setKernelCommLocked is the body of setCachedFromKernel: it bumps the tid's
 // rename generation and stores comm (clearing the stale flag). Callers must
-// hold r.mu and pass a non-empty comm.
-func (r *commResolver) setKernelCommLocked(tid uint32, comm string) {
-	entry := r.comms[tid]
+// hold r.mu and pass a non-empty comm. It returns the entry.
+func (r *commResolver) setKernelCommLocked(tid uint32, comm string) *commEntry {
+	entry := r.setCommLocked(tid, comm)
 	entry.epoch++
-	r.comms[tid] = entry
-	r.setCommLocked(tid, comm)
+	return entry
 }
 
 // markStaleLocked flags an existing entry for one procfs re-read on next use
 // (refreshStaleComm). Callers must hold r.mu.
 func (r *commResolver) markStaleLocked(tid uint32) {
-	entry, ok := r.comms[tid]
-	if !ok {
-		return
+	if entry := r.entryLocked(tid); entry != nil {
+		entry.stale = true
 	}
-	entry.stale = true
-	r.comms[tid] = entry
 }
 
 // setCachedFromEnterPayload installs the payload comm of an open or exec enter
@@ -580,23 +603,10 @@ func (r *commResolver) setCachedFromEnterPayload(tid uint32, comm string, rechec
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	prev, had := r.comms[tid]
-	if had && !recheck && !prev.stale && prev.comm == comm {
-		// The payload repeats the cached name - nearly every open of a
-		// thread that is already known. The general path below would end
-		// in the same state through three map reads and three map writes;
-		// do it in one write each. The epoch bump must stay: it retires a
-		// procfs lookup still in flight (storeLookupResult). Nothing was
-		// added, so there is nothing to prune.
-		prev.epoch++
-		r.comms[tid] = prev
-		r.touchCommLocked(tid)
-		return
-	}
-	r.setKernelCommLocked(tid, comm)
-	if recheck || (had && prev.comm != comm) {
-		r.markStaleLocked(tid)
-	}
+	prev := r.entryLocked(tid)
+	contradicts := prev != nil && prev.comm != comm
+	entry := r.setKernelCommLocked(tid, comm)
+	entry.stale = recheck || contradicts
 }
 
 // setCachedProvisional stores a best-guess name for tid without invalidating
@@ -649,20 +659,14 @@ func (r *commResolver) setCachedProvisional(tid uint32, comm string, recheck boo
 	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
-	r.setCommLocked(tid, comm)
-	if recheck {
-		r.markStaleLocked(tid)
-	}
+	r.setCommLocked(tid, comm).stale = recheck
 }
 
-// touchCommLocked refreshes the LRU age of an existing comms entry. Callers
-// must hold r.mu and the entry must exist.
-func (r *commResolver) touchCommLocked(tid uint32) {
-	if r.commAges == nil {
-		r.commAges = make(map[uint32]uint64)
-	}
+// touchCommLocked refreshes the LRU age of a comms entry. Callers must hold
+// r.mu.
+func (r *commResolver) touchCommLocked(entry *commEntry) {
 	r.commAge++
-	r.commAges[tid] = r.commAge
+	entry.age = r.commAge
 }
 
 // pruneCommsLocked evicts the oldest comms entries when over the limit, so
@@ -673,7 +677,10 @@ func (r *commResolver) pruneCommsLocked() {
 	if len(r.comms) <= limit {
 		return
 	}
-	trimLRU(r.comms, r.commAges, trimTarget(limit))
+	for _, tid := range lruVictimsBy(r.comms, func(e *commEntry) uint64 { return e.age }, trimTarget(limit)) {
+		delete(r.comms, tid)
+	}
+	r.last = nil
 }
 
 // commsLimit reports the maximum number of cached comms before pruning.
@@ -701,9 +708,9 @@ func (r *commResolver) queueLookup(tid uint32) {
 	if r.closed {
 		return
 	}
-	if _, ok := r.comms[tid]; ok {
+	if entry := r.entryLocked(tid); entry != nil {
 		// Resolved since the check above.
-		r.touchCommLocked(tid)
+		r.touchCommLocked(entry)
 		return
 	}
 	r.enqueueLookupLocked(tid)
@@ -718,10 +725,11 @@ func (r *commResolver) touchCachedComm(tid uint32) bool {
 	if r.closed {
 		return true
 	}
-	if _, ok := r.comms[tid]; !ok {
+	entry := r.entryLocked(tid)
+	if entry == nil {
 		return false
 	}
-	r.touchCommLocked(tid)
+	r.touchCommLocked(entry)
 	return true
 }
 

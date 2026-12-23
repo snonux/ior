@@ -54,6 +54,7 @@ type LiveTrie struct {
 	fields               []string
 	countField           string
 	heightField          string
+	frames               []string // AddRecord's buffer
 
 	// Tree cache avoids rebuilding the snapshot tree while the version is
 	// unchanged. Built lazily; invalidated on reset and on field/metric
@@ -111,49 +112,29 @@ func (lt *LiveTrie) Ingest(ep *event.Pair) {
 	lt.AddRecord(record)
 }
 
-// addRecordConfig returns the current frame fields and metrics. The fields
-// slice is returned without a copy: Reconfigure always installs a fresh slice
-// and nothing ever writes into an installed one, so the caller can read it
-// after the lock is released. That saves an allocation on every event.
-func (lt *LiveTrie) addRecordConfig() ([]string, string, string) {
-	lt.mu.RLock()
-	defer lt.mu.RUnlock()
-	return lt.fields, lt.countField, lt.heightField
-}
-
-// AddRecord adds one already-decoded flamegraph record into the live trie.
+// AddRecord adds one already-decoded flamegraph record into the live trie. The
+// frames are built under the lock: that is quick, it keeps fields, metric and
+// trie in step without a second look, and it lets every event reuse one
+// buffer. The trie clones the names it keeps.
 func (lt *LiveTrie) AddRecord(record IterRecord) {
-	for {
-		fields, countField, heightField := lt.addRecordConfig()
+	lt.mu.Lock()
+	defer lt.mu.Unlock()
 
-		value, err := record.Cnt.ValueByName(countField)
+	value, err := record.Cnt.ValueByName(lt.countField)
+	if err != nil {
+		return
+	}
+	heightValue := uint64(0)
+	if lt.heightField != "" {
+		heightValue, err = record.Cnt.ValueByName(lt.heightField)
 		if err != nil {
 			return
 		}
-		heightValue := uint64(0)
-		if heightField != "" {
-			heightValue, err = record.Cnt.ValueByName(heightField)
-			if err != nil {
-				return
-			}
-		}
-
-		frames := buildFrames(record, fields)
-
-		committed := func() bool {
-			lt.mu.Lock()
-			defer lt.mu.Unlock()
-			if countField != lt.countField || heightField != lt.heightField || !slices.Equal(fields, lt.fields) {
-				return false
-			}
-			lt.addLocked(frames, value, heightValue)
-			lt.version.Add(1)
-			return true
-		}()
-		if committed {
-			return
-		}
 	}
+
+	lt.frames = appendFrames(lt.frames[:0], record, lt.fields)
+	lt.addLocked(lt.frames, value, heightValue)
+	lt.version.Add(1)
 }
 
 // Reset clears the trie so live snapshots start from a new baseline.

@@ -49,35 +49,35 @@ var noReturnTraceIds = map[TraceId]bool{
 }
 
 func (s TraceId) String() string {
-	str, ok := traceId2String[s]
-	if !ok {
+	info := s.info()
+	if !info.known {
 		return fmt.Sprintf("unknown_trace_id_%d", s)
 	}
-	return str
+	return info.tracepoint
 }
 
 func (s TraceId) Name() string {
-	str, ok := traceId2Name[s]
-	if !ok {
+	info := s.info()
+	if !info.known {
 		return fmt.Sprintf("unknown_trace_id_%d", s)
 	}
-	return str
+	return info.name
 }
 
 // Family returns the broad syscall family for this tracepoint.
 func (s TraceId) Family() SyscallFamily {
-	family, ok := traceId2Family[s]
-	if !ok {
+	info := s.info()
+	if !info.known {
 		return FamilyMisc
 	}
-	return family
+	return info.family
 }
 
 // NoReturn reports whether this is the sys_enter tracepoint of a syscall
 // that never returns to its caller (exit, exit_group, rt_sigreturn), whose
 // sys_exit tracepoint therefore never fires.
 func (s TraceId) NoReturn() bool {
-	return noReturnTraceIds[s]
+	return s.info().noReturn
 }
 
 const MAX_FILENAME_LENGTH = 256

@@ -401,7 +401,7 @@ func (t *fdTracker) openedHandleFile(name string, named bool, ev *types.OpenByHa
 // name is the handle's, or empty when ior has none; there is no descriptor
 // procfs could be asked about.
 func failedHandleFile(name string) file.File {
-	return file.NewPathname([]byte(name))
+	return file.NewPathnameString(name)
 }
 
 // procFdFile names a descriptor ior has no handle name for from procfs. An

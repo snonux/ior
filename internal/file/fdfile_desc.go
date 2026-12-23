@@ -99,8 +99,15 @@ func (f *FdFile) Dup(fd int32) *FdFile {
 // came from is as true of it. No caller asks a snapshot for the mark today.
 // Use Dup, not Detach, to model a second descriptor.
 func (f *FdFile) Detach() *FdFile {
-	snapshot := *f
-	snapshot.own = openFileDesc{status: f.status()}
-	snapshot.desc = &snapshot.own
-	return &snapshot
+	snapshot := new(FdFile)
+	f.DetachInto(snapshot)
+	return snapshot
+}
+
+// DetachInto is Detach into storage of the caller's: it overwrites dst, which
+// must not be f and must not be in use as another descriptor.
+func (f *FdFile) DetachInto(dst *FdFile) {
+	*dst = *f
+	dst.own = openFileDesc{status: f.status()}
+	dst.desc = &dst.own
 }

@@ -56,12 +56,10 @@ var eventfdOpenFlagSpecs = map[types.TraceId]eventfdOpenFlagSpec{
 }
 
 func (e *eventLoop) initRuntimeEventKinds() {
-	if e.exitHandlers == nil {
-		e.exitHandlers = make(map[types.EventType]runtimeExitHandler)
-	}
-	if len(e.exitHandlers) != 0 {
+	if e.exitHandlers != nil {
 		return
 	}
+	e.exitHandlers = new([eventTypeSlots]runtimeExitHandler)
 	for _, kind := range runtimeEventKinds() {
 		e.exitHandlers[kind.enterEventType] = kind.exit
 	}
@@ -79,12 +77,12 @@ func (e *eventLoop) initRuntimeEventKinds() {
 func (e *eventLoop) handleTracepointExit(ep *event.Pair) bool {
 	e.initRuntimeEventKinds()
 	eventType, ok := eventTypeForRuntimeEvent(ep.EnterEv)
-	if !ok {
+	if !ok || eventType >= eventTypeSlots {
 		e.recyclePair(ep, "Dropped malformed enter event")
 		return false
 	}
-	handler, ok := e.exitHandlers[eventType]
-	if !ok {
+	handler := e.exitHandlers[eventType]
+	if handler == nil {
 		e.recyclePair(ep, "Dropped malformed enter event")
 		return false
 	}
@@ -195,7 +193,7 @@ func (e *eventLoop) handleExecExit(ep *event.Pair, execEv *types.ExecEvent) bool
 func (e *eventLoop) execTarget(ep *event.Pair, execEv *types.ExecEvent) file.File {
 	if types.StringValue(execEv.Filename[:]) == "" &&
 		!execEventAllowsEmptyPath(execEv, retEventSucceeded(ep)) {
-		return file.NewPathname(nil)
+		return file.NewPathnameString("")
 	}
 	if ep.File != nil {
 		return ep.File
@@ -274,7 +272,7 @@ func (e *eventLoop) handleNameExit(ep *event.Pair, nameEv *types.NameEvent) bool
 	newname := e.resolveCapturedDirfdPath(nameEv.Newdirfd, nameEv.Pid,
 		types.StringValue(nameEv.Newname[:]), nameEv.NewnameStatus,
 		nameEventAllowsEmptyPath(nameEv, false, succeeded)).Name()
-	ep.File = file.NewOldnameNewname([]byte(oldname), []byte(newname))
+	ep.File = file.NewOldnameNewnameStrings(oldname, newname)
 	ep.Oldname = oldname
 	return e.finishPairForTid(ep, nameEv.GetTid())
 }
@@ -422,7 +420,7 @@ func trimCutPathname(pathname string) string {
 func (e *eventLoop) resolveDirfdPath(dirfd int32, pid uint32, pathname string) file.File {
 	pathname = trimCutPathname(pathname)
 	if !dirfdPathNeedsResolution(dirfd, pathname) {
-		return file.NewPathname([]byte(pathname))
+		return file.NewPathnameString(pathname)
 	}
 
 	dir := e.fdState().resolve(dirfd, pid)
@@ -461,13 +459,13 @@ func (e *eventLoop) resolveCapturedDirfdPath(
 	allowEmpty bool,
 ) file.File {
 	if status != types.PATH_READ_OK && status != types.PATH_READ_NULL {
-		return file.NewPathname([]byte(pathname))
+		return file.NewPathnameString(pathname)
 	}
 	if pathname == "" && !allowEmpty {
-		return file.NewPathname(nil)
+		return file.NewPathnameString("")
 	}
 	if pathname != "" && status != types.PATH_READ_OK {
-		return file.NewPathname([]byte(pathname))
+		return file.NewPathnameString(pathname)
 	}
 	return e.resolveDirfdPath(dirfd, pid, pathname)
 }
@@ -481,11 +479,11 @@ func (e *eventLoop) resolveCapturedDirfdPath(
 // future target states fail closed for the same reason.
 func (e *eventLoop) resolvePathEvent(ev *types.PathEvent, allowEmpty bool) file.File {
 	if ev == nil {
-		return file.NewPathname(nil)
+		return file.NewPathnameString("")
 	}
 	pathname := types.StringValue(ev.Pathname[:])
 	if !pathEventTargetRequired(ev) {
-		return file.NewPathname([]byte(pathname))
+		return file.NewPathnameString(pathname)
 	}
 	return e.resolveCapturedDirfdPath(ev.Dirfd, ev.Pid, pathname, ev.PathnameStatus, allowEmpty)
 }
@@ -916,11 +914,11 @@ func (e *eventLoop) handleEventfdExit(ep *event.Pair, eventfdEv *types.EventfdEv
 	fd, retIsFd := fdFromRet(exitEv.Ret)
 	switch {
 	case isLandlockRulesetProbe(eventfdEv.GetTraceId(), flags):
-		ep.File = file.NewPathname([]byte(landlockProbeName(flags)))
+		ep.File = file.NewPathnameString(landlockProbeName(flags))
 	case retIsFd:
 		ep.File = e.registerEventfdResult(eventfdEv, fd, flags, descriptorName)
 	case identityKnown && eventfdCarriesIdentity(eventfdEv.GetTraceId()):
-		ep.File = file.NewPathname([]byte(descriptorName))
+		ep.File = file.NewPathnameString(descriptorName)
 	}
 	ep.Comm = e.comm(eventfdEv.GetTid())
 	return e.finishPair(ep)
@@ -1058,7 +1056,7 @@ func (e *eventLoop) applyMoveMountPaths(ep *event.Pair, ev *types.TwoFdEvent) {
 	newname := e.resolveCapturedDirfdPath(ev.FdB, ev.Pid,
 		types.StringValue(ev.Newname[:]), ev.NewnameStatus,
 		succeeded && ev.Extra&unix.MOVE_MOUNT_T_EMPTY_PATH != 0).Name()
-	ep.File = file.NewOldnameNewname([]byte(oldname), []byte(newname))
+	ep.File = file.NewOldnameNewnameStrings(oldname, newname)
 	ep.Oldname = oldname
 }
 

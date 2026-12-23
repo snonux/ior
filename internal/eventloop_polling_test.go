@@ -77,10 +77,10 @@ func TestHandleEpollCtlExitAppliesPairFilter(t *testing.T) {
 
 func TestInitRawHandlersRegistersPollingEvents(t *testing.T) {
 	el := mustNewEventLoop(t, eventLoopConfig{})
-	if _, ok := el.rawHandlers[types.ENTER_EPOLL_CTL_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_EPOLL_CTL_EVENT] == nil {
 		t.Fatal("ENTER_EPOLL_CTL_EVENT handler is not registered")
 	}
-	if _, ok := el.rawHandlers[types.ENTER_POLL_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_POLL_EVENT] == nil {
 		t.Fatal("ENTER_POLL_EVENT handler is not registered")
 	}
 }

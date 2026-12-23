@@ -75,8 +75,8 @@ func waitForCachedComm(t *testing.T, el *eventLoop, want string) {
 func waitForNoPendingLookup(t *testing.T, r *commResolver) {
 	t.Helper()
 	waitForCondition(t, 2*time.Second, "timed out waiting for the in-flight lookup to land", func() bool {
-		r.mu.RLock()
-		defer r.mu.RUnlock()
+		r.mu.Lock()
+		defer r.mu.Unlock()
 		_, pending := r.pending[execCommTid]
 		return !pending
 	})

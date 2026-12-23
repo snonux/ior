@@ -69,7 +69,7 @@ func TestHandleSleepExitCarriesCommAndAppliesFilter(t *testing.T) {
 
 func TestInitRawHandlersRegistersSleepEvents(t *testing.T) {
 	el := mustNewEventLoop(t, eventLoopConfig{})
-	if _, ok := el.rawHandlers[types.ENTER_SLEEP_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_SLEEP_EVENT] == nil {
 		t.Fatal("ENTER_SLEEP_EVENT handler is not registered")
 	}
 }

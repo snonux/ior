@@ -74,7 +74,7 @@ func TestHandleExecExitAppliesPairFilter(t *testing.T) {
 
 func TestInitRawHandlersRegistersExecEvent(t *testing.T) {
 	el := mustNewEventLoop(t, eventLoopConfig{})
-	if _, ok := el.rawHandlers[types.ENTER_EXEC_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_EXEC_EVENT] == nil {
 		t.Fatal("ENTER_EXEC_EVENT handler is not registered")
 	}
 }

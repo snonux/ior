@@ -22,6 +22,9 @@ const (
 	// every attempt (0, 100, ... 400 ms): the attempts then spread the
 	// traced child's exit over ior's 500 ms liveness period.
 	stopAccountingDelayStep = 100 * time.Millisecond
+	// stopAccountingDrainBudget limits ior's stop-time drain, which would
+	// otherwise get to the end of the ring (internal/eventloop_stopdrain.go).
+	stopAccountingDrainBudget = "IOR_TEST_STOP_DRAIN_BUDGET=1ms"
 )
 
 var (
@@ -42,7 +45,7 @@ func (f stopFigures) accounted() uint64 {
 }
 
 // lagged reports that the trace stopped with ior behind the kernel: the stop
-// left records undecoded, in rawCh or in the kernel ring.
+// left records undecoded.
 func (f stopFigures) lagged() bool {
 	return f.discarded+f.leftInRing > 0
 }
@@ -65,24 +68,23 @@ const getppidBurstRecords = 2*getppidBurstCalls + 1
 // counting them from /proc while it ran missed one about once in 13 runs.
 //
 // The case the test is there for is the LAGGING stop: ior's liveness watcher
-// sees the target gone while the event loop is still behind, so the stop
-// finds rawCh full and the ring behind it filled. Before the fix such a run
-// was short of exactly one channel's worth (4096). Whether a run stops that
-// way is the host's timing: the loop outruns ior, but when the loop reaches
-// the traced child's exit record before the watcher's next 500 ms check, the
-// trace stops there with everything decoded, and the identity holds without
-// having tested anything. With the harness's fixed timing that was every
-// run on the development host when it was idle. So every run is judged, each
-// logs whether it exercised the lagging stop, and the test runs again with a
-// longer release delay (another phase against the watcher) until one did. If
-// none did it SKIPS, visibly in `mage integrationTest` (SkipUnexercised): a
-// pass would claim the check ran.
+// sees the target gone while the event loop is still behind, so the stop finds
+// records in the ring. The stop then decodes them for a second at most, which
+// is enough for all of them on most hosts, so the runs here cut that down to
+// stopAccountingDrainBudget (a test hook of ior's) to have some left behind.
+// Whether a run stops that way is still the host's timing: when the loop
+// reaches the traced child's exit record before the watcher's next 500 ms
+// check, the trace stops there with everything decoded, and the identity holds
+// without having tested anything. So every run is judged, each logs whether it
+// exercised the lagging stop, and the test runs again with a longer release
+// delay (another phase against the watcher) until one did. If none did it
+// SKIPS, visibly in `mage integrationTest` (SkipUnexercised): a pass would
+// claim the check ran.
 //
 // A probe run the kernel skipped produced no record and is counted for every
 // task on the host, so a run with any is not judged. Ring-buffer drops are
 // counted exactly and are part of the sum. The unit tests in
-// internal/eventloop_stopaccount_test.go cover the lagging stop on every
-// host.
+// internal/eventloop_stopring_test.go cover the lagging stop on every host.
 func TestStopAccountsForEveryRecord(t *testing.T) {
 	enableParallelIfRequested(t)
 	judged := 0
@@ -127,6 +129,7 @@ func runGetppidBurst(t *testing.T, releaseDelay time.Duration) stopFigures {
 	h := newTestHarness(t)
 	h.IorOutput = &OutputCapture{}
 	h.ReleaseDelay = releaseDelay
+	h.IorEnv = append(h.IorEnv, stopAccountingDrainBudget)
 	pidFile := filepath.Join(h.OutputDir, "burst-child.pid")
 	h.WorkloadEnv = append(h.WorkloadEnv, forkChildPidFileEnv+"="+pidFile)
 	// The -pid given here follows the harness's own and overrides it.

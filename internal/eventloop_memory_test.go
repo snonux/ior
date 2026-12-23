@@ -41,10 +41,10 @@ func TestHandleMemExitAppliesPairFilter(t *testing.T) {
 
 func TestInitRawHandlersRegistersMemoryEvents(t *testing.T) {
 	el := mustNewEventLoop(t, eventLoopConfig{})
-	if _, ok := el.rawHandlers[types.ENTER_MEM_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_MEM_EVENT] == nil {
 		t.Fatal("ENTER_MEM_EVENT handler is not registered")
 	}
-	if _, ok := el.rawHandlers[types.ENTER_MMAP_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_MMAP_EVENT] == nil {
 		t.Fatal("ENTER_MMAP_EVENT handler is not registered")
 	}
 }

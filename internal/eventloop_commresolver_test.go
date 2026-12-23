@@ -305,15 +305,15 @@ func TestCommResolverLookupWorkerRespectsTimeout(t *testing.T) {
 }
 
 func hasPending(r *commResolver, tid uint32) bool {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	_, ok := r.pending[tid]
 	return ok
 }
 
 func pendingCount(r *commResolver) int {
-	r.mu.RLock()
-	defer r.mu.RUnlock()
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	return len(r.pending)
 }
 

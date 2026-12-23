@@ -430,19 +430,19 @@ func TestHandleAcceptExitAppliesPairFilter(t *testing.T) {
 
 func TestInitRawHandlersRegistersSocketEvents(t *testing.T) {
 	el := mustNewEventLoop(t, eventLoopConfig{})
-	if _, ok := el.rawHandlers[types.ENTER_SOCKET_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_SOCKET_EVENT] == nil {
 		t.Fatal("ENTER_SOCKET_EVENT handler is not registered")
 	}
-	if _, ok := el.rawHandlers[types.ENTER_SOCKETPAIR_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_SOCKETPAIR_EVENT] == nil {
 		t.Fatal("ENTER_SOCKETPAIR_EVENT handler is not registered")
 	}
-	if _, ok := el.rawHandlers[types.EXIT_SOCKETPAIR_EVENT]; !ok {
+	if el.rawHandlers[types.EXIT_SOCKETPAIR_EVENT] == nil {
 		t.Fatal("EXIT_SOCKETPAIR_EVENT handler is not registered")
 	}
-	if _, ok := el.rawHandlers[types.ENTER_ACCEPT_EVENT]; !ok {
+	if el.rawHandlers[types.ENTER_ACCEPT_EVENT] == nil {
 		t.Fatal("ENTER_ACCEPT_EVENT handler is not registered")
 	}
-	if _, ok := el.rawHandlers[types.EXIT_ACCEPT_EVENT]; !ok {
+	if el.rawHandlers[types.EXIT_ACCEPT_EVENT] == nil {
 		t.Fatal("EXIT_ACCEPT_EVENT handler is not registered")
 	}
 }

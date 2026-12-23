@@ -1,7 +1,6 @@
 package file
 
 import (
-	"bufio"
 	"bytes"
 	"fmt"
 	"os"
@@ -112,7 +111,7 @@ func NewFd(fd int32, name string, flags int32) *FdFile {
 
 // NewFdWithPid resolves descriptor metadata from /proc/<pid>/fd.
 func NewFdWithPid(fd int32, pid uint32) *FdFile {
-	name, err := os.Readlink(fmt.Sprintf("/proc/%d/fd/%d", pid, fd))
+	name, err := os.Readlink(procFdPath(procDir(pid), "/fd/", fd))
 	if err != nil {
 		return NewUnresolvedFd(fd)
 	}
@@ -134,6 +133,12 @@ func procDir(pid uint32) string {
 	return "/proc/" + strconv.FormatUint(uint64(pid), 10)
 }
 
+// procFdPath is the path of descriptor fd in the "/fd/" or "/fdinfo/" part of
+// the process directory dir.
+func procFdPath(dir, part string, fd int32) string {
+	return dir + part + strconv.FormatInt(int64(fd), 10)
+}
+
 // newFdFromProc builds the FdFile of a procfs answer for descriptor fd of the
 // process whose procfs directory is dir: the link text name, marked as read
 // from procfs, with the flags of <dir>/fdinfo/<fd>, or unknown flags when
@@ -143,7 +148,7 @@ func procDir(pid uint32) string {
 func newFdFromProc(fd int32, dir, name string) (*FdFile, []byte, bool) {
 	f := newFdFile(fd, name)
 	f.fromProcFS = true
-	data, err := os.ReadFile(fmt.Sprintf("%s/fdinfo/%d", dir, fd))
+	data, err := os.ReadFile(procFdPath(dir, "/fdinfo/", fd))
 	if err != nil {
 		f.SetFlags(-1)
 		return f, nil, false
@@ -168,22 +173,27 @@ func NewUnresolvedFd(fd int32) *FdFile {
 }
 
 func parseFlagsFromFdInfo(data []byte) (Flags, error) {
-	scanner := bufio.NewScanner(bytes.NewReader(data))
-	for scanner.Scan() {
-		line := scanner.Text()
-		if strings.HasPrefix(line, "flags:") {
-			fields := strings.Fields(line)
-			if len(fields) < 2 {
-				return unknownFlag, fmt.Errorf("malformed flags line in fdinfo: %q", line)
-			}
-			flags, err := strconv.ParseUint(fields[1], 8, 32)
-			return Flags(flags), err
+	value, ok := fdInfoField(data, "flags:")
+	if !ok {
+		return unknownFlag, fmt.Errorf("flags field not found in fdinfo")
+	}
+	fields := strings.Fields(value)
+	if len(fields) == 0 {
+		return unknownFlag, fmt.Errorf("malformed flags line in fdinfo: %q", "flags:"+value)
+	}
+	flags, err := strconv.ParseUint(fields[0], 8, 32)
+	return Flags(flags), err
+}
+
+// fdInfoField returns what follows key on the first line of an fdinfo file
+// that starts with it.
+func fdInfoField(data []byte, key string) (string, bool) {
+	for line := range bytes.Lines(data) {
+		if value, ok := bytes.CutPrefix(line, []byte(key)); ok {
+			return string(bytes.TrimSuffix(value, []byte("\n"))), true
 		}
 	}
-	if err := scanner.Err(); err != nil {
-		return unknownFlag, err
-	}
-	return unknownFlag, fmt.Errorf("flags field not found in fdinfo")
+	return "", false
 }
 
 // NameFromProcFS reports whether ior cannot vouch for the name: it was read
@@ -363,6 +373,12 @@ func NewOldnameNewname(oldname, newname []byte) oldnameNewnameFile {
 	return oldnameNewnameFile{types.StringValue(oldname), types.StringValue(newname)}
 }
 
+// NewOldnameNewnameStrings is NewOldnameNewname for names that are already Go
+// strings.
+func NewOldnameNewnameStrings(oldname, newname string) oldnameNewnameFile {
+	return oldnameNewnameFile{oldname, newname}
+}
+
 func (f oldnameNewnameFile) Name() string {
 	return f.Newname
 }
@@ -394,6 +410,12 @@ func (f oldnameNewnameFile) AppendString(dst []byte, text func(string) string) [
 
 type pathnameFile struct {
 	Pathname string
+}
+
+// NewPathnameString creates a path-only file representation of a name that is
+// already a Go string.
+func NewPathnameString(pathname string) pathnameFile {
+	return pathnameFile{pathname}
 }
 
 // NewPathname creates a path-only file representation.
