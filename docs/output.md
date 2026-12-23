@@ -65,10 +65,8 @@ buffer dropped events (`ring buffer drops: N` in the statistics), records still 
 stop could not be decoded (`records discarded at stop: N`) or the stop left records in the
 ring (`records left in the kernel ring buffer at stop: N`), the lost rows are in neither
 count, so the totals are labelled `at least` (Parquet: `"lower_bound":true`) instead of exact.
-Records are left in the ring when ior lagged behind the kernel at the stop, and also when a
-busy trace that had kept up is stopped (`-duration`, Ctrl-C) while its tasks produce faster
-than ior takes records out of the ring: the records produced during the stop itself are not
-decoded, and the line counts them.
+At the stop ior decodes what the ring holds at that moment, for at most one second; records are
+left in it when that was not enough (a very large `-mapSize`, or an output nobody reads).
 They are labelled the same way when the kernel skipped probe runs (`probe runs skipped by the
 kernel: N`, see [Known limitations](./troubleshooting.md#known-limitations)): a skipped run of a traced task is in neither count, and
 since that counter covers every task on the host ior cannot tell whether one was.

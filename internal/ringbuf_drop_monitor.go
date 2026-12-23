@@ -57,7 +57,7 @@ func (r ringbufDropResult) grew() bool {
 // ringbufDropMonitor polls the kernel-side ring-buffer drop counter and turns
 // it into per-interval deltas. A non-zero delta means the kernel could not
 // reserve ring-buffer space, which is how userspace backpressure manifests:
-// the libbpfgo ring-buffer callback blocks on a full Go channel, event_map
+// the event loop decodes slower than the traced tasks produce, event_map
 // fills up, and bpf_ringbuf_reserve() starts returning NULL. With a source
 // that counts them (skippedRunSource) it polls the program runs the kernel
 // skipped as well, which may lose a record without any backpressure, and
