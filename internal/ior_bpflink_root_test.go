@@ -18,6 +18,7 @@ import (
 	"git.buetow.org/ior/internal/probemanager"
 
 	bpf "github.com/aquasecurity/libbpfgo"
+	"golang.org/x/sys/unix"
 )
 
 // These tests need root: they load the real BPF object, attach a classic
@@ -42,9 +43,11 @@ import (
 // libbpf closes the number again, whoever has it by then - which holds for a
 // child that does nothing else, not for a test binary.
 //
-// The last test here is of another kind and runs in the test binary itself:
-// it reads the skipped runs (recursion_misses, task 723) of really attached
-// programs through the same seam, which no test without a kernel can.
+// The last two tests here are of another kind and run in the test binary
+// itself, because no test without a kernel can do what they do: one reads the
+// skipped runs (recursion_misses, task 723) of really attached programs
+// through the same seam, the other shows that a sys_enter program runs on CPUs
+// other than 0 (percpu_enter.go).
 
 const (
 	linkHelperEnv      = "IOR_TEST_LIBBPF_LINK_HELPER"
@@ -499,4 +502,82 @@ func possibleCPUs(t *testing.T) int {
 		return 0
 	}
 	return n + 1
+}
+
+// noopTracepointProgram attaches an already loaded program the way libbpf
+// does: through one perf event, on CPU 0.
+type noopTracepointProgram struct{ fd int }
+
+func (p noopTracepointProgram) AttachTracepoint(_, name string) (probemanager.Link, error) {
+	id, err := tracepointID(name)
+	if err != nil {
+		return nil, err
+	}
+	event, err := openTracepointEvent(id, 0)
+	if err != nil {
+		return nil, err
+	}
+	link := &companionLink{Link: nopLink{}, fds: []int{event}}
+	if err := unix.IoctlSetInt(event, unix.PERF_EVENT_IOC_SET_BPF, p.fd); err != nil {
+		return nil, errors.Join(err, link.Destroy())
+	}
+	return link, nil
+}
+
+type nopLink struct{}
+
+func (nopLink) Destroy() error { return nil }
+
+type oneProgramAttacher struct{ prog probemanager.Program }
+
+func (a oneProgramAttacher) GetProgram(string) (probemanager.Program, error) { return a.prog, nil }
+
+// TestEnterProgramsRunOffCPU0: whatever kernel this is, a sys_enter program
+// attached through the session's attacher runs on a CPU other than 0. On a
+// kernel with the defect described in percpu_enter.go that takes the
+// companion events; the log says which kind of kernel it was.
+func TestEnterProgramsRunOffCPU0(t *testing.T) {
+	if os.Geteuid() != 0 {
+		t.Skip("needs root: loads and attaches a BPF program")
+	}
+	if cpus, err := onlineCPUs(); err != nil || len(cpus) < 2 {
+		t.Logf("nothing to test with the CPUs %v (%v)", cpus, err)
+		return
+	}
+	affected, err := cpu0OnlyEnterPrograms()
+	if err != nil {
+		t.Fatalf("cpu0OnlyEnterPrograms() = %v", err)
+	}
+	t.Logf("kernel %s runs enter programs on CPU 0 only: %v", runningKernelRelease(), affected)
+
+	stats, err := enableBPFRunStats()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeFDs([]int{stats})
+	fd, err := loadNoopTracepointProgram()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer closeFDs([]int{fd})
+	attacher := withPerCPUEnterEvents(oneProgramAttacher{noopTracepointProgram{fd}}, bpfSetupLog{
+		status: t.Log, warn: func(args ...any) { t.Error(args...) },
+	})
+	prog, err := attacher.GetProgram("handle_" + probeTracepoint)
+	if err != nil {
+		t.Fatal(err)
+	}
+	link, err := prog.AttachTracepoint("syscalls", probeTracepoint)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := callProbeSyscallOffCPU0(); err != nil {
+		t.Fatal(err)
+	}
+	if runs, err := bpfProgRunCount(fd); err != nil || runs == 0 {
+		t.Errorf("the program ran %d times (%v), want once", runs, err)
+	}
+	if err := link.Destroy(); err != nil {
+		t.Errorf("Destroy() = %v", err)
+	}
 }

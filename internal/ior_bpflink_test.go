@@ -668,7 +668,8 @@ func TestReturnsOnlyAWrappedAttachTellsTheFormsApart(t *testing.T) {
 //     *bpf.BPFProg, in libbpfTracepointModule.GetProgram alone. The scan goes
 //     by name, so the two calls of probemanager.Attacher's GetProgram are
 //     listed too, and so are the raw syscall prototype's (task 703),
-//     which resolve its programs through the same wrapping Attacher.
+//     which resolve its programs through the same wrapping Attacher, and
+//     the one of perCPUEnterAttacher, which wraps that Attacher again.
 //
 //   - BPFProg and BPFLink are the types. ior_bpflink.go wraps and destroys
 //     the links and makes the attach calls; beyond it only the field of
@@ -683,7 +684,8 @@ func TestReturnsOnlyAWrappedAttachTellsTheFormsApart(t *testing.T) {
 //     the calls of probemanager.Program's methods of the same names are
 //     listed: the syscall probes' in the manager and the hand-written
 //     probes' in ior_bpfsetup.go and the raw syscall prototype's
-//     dispatchers (task 703). libbpfTracepointProgram's own two methods
+//     dispatchers (task 703) and perCPUEnterProgram's, which adds perf
+//     events to the wrapped link. libbpfTracepointProgram's own two methods
 //     are not: they declare the names and select neither.
 //
 //   - NextProgram is the iterator's way to every program of the module, and
@@ -704,6 +706,7 @@ func TestReturnsOnlyAWrappedAttachTellsTheFormsApart(t *testing.T) {
 var libbpfSeamNames = map[string]map[string][]string{
 	"GetProgram": {
 		"internal/ior_bpfsetup.go":         {"libbpfTracepointModule.GetProgram", "attachHandProbe"},
+		"internal/percpu_enter.go":         {"perCPUEnterAttacher.GetProgram"},
 		"internal/probemanager/manager.go": {"attachOne"},
 		"internal/rawsyscall_proto.go":     {"loadRawSyscallPrograms", "fillRawSyscallSlots"},
 	},
@@ -727,6 +730,7 @@ var libbpfSeamNames = map[string]map[string][]string{
 	"AttachTracepoint": {
 		"internal/ior_bpflink.go":          {"*"},
 		"internal/ior_bpfsetup.go":         {"attachRestartSigreturnProbe", "attachHandTracepoint"},
+		"internal/percpu_enter.go":         {"perCPUEnterProgram.AttachTracepoint"},
 		"internal/probemanager/manager.go": {"attachOne"},
 	},
 	"AttachRawTracepoint": {
