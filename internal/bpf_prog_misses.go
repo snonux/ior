@@ -112,6 +112,12 @@ var skippedRunsCountedSince = [2]int{6, 7}
 // does not count, which only costs the evidence, and a release that cannot be
 // parsed is taken the same way.
 func kernelCountsSkippedRuns(release string) bool {
+	return kernelAtLeast(release, skippedRunsCountedSince)
+}
+
+// kernelAtLeast reports whether the kernel release is of the upstream version
+// since or a later one; a release that cannot be parsed is not.
+func kernelAtLeast(release string, since [2]int) bool {
 	parts := strings.SplitN(release, ".", 3)
 	if len(parts) < 2 {
 		return false
@@ -128,10 +134,10 @@ func kernelCountsSkippedRuns(release string) bool {
 	if err != nil {
 		return false
 	}
-	if major != skippedRunsCountedSince[0] {
-		return major > skippedRunsCountedSince[0]
+	if major != since[0] {
+		return major > since[0]
 	}
-	return minor >= skippedRunsCountedSince[1]
+	return minor >= since[1]
 }
 
 // runningKernelRelease returns uname's release string, "" when uname fails.

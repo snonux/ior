@@ -263,6 +263,10 @@ func rawSyscallSelection(mode rawSyscallMode, shouldAttach func(string) bool) (f
 // selected syscall and attaches nothing with an empty selection.
 func attachRawSyscallPrototype(attacher probemanager.Attacher, mode rawSyscallMode, selected []rawSyscall,
 	log bpfSetupLog) (func(), bool) {
+	if wrapped, ok := attacher.(perCPUEnterAttacher); ok {
+		// The prototype's programs are on no perf event.
+		attacher = wrapped.Attacher
+	}
 	module, ok := attacher.(rawSyscallModule)
 	if mode == rawSyscallOff || !ok {
 		return func() {}, false
