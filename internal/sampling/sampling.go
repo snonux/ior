@@ -62,13 +62,15 @@ type Summary struct {
 	// Entries lists the sampled syscalls sorted by name: those with a rate
 	// of their own, and those of a sampled family that have a nonzero total.
 	Entries []Entry
-	// LowerBound is true when Traced and Counted are not exact but only a
+	// LowerBound is true when Traced and Counted are only known to be a
 	// lower bound: rows were lost after they were emitted, either because the
 	// kernel dropped events (the ring buffer was full) or because records
 	// still buffered at stop were discarded undecoded. Such a row is one the
 	// kernel did not count in the aggregate either and that never reached the
-	// output. It is also true when the kernel skipped probe runs, which may
-	// have been a traced task's and are in neither count then. The true
+	// output. It is also true when a loss is merely possible: the kernel
+	// skipped probe runs, which may have been a traced task's and are in
+	// neither count then, or a loss counter could not be read. The counts may
+	// be exact in that case, so LowerBound does not prove a loss. The true
 	// totals are at least the ones stored. Meaningful only when
 	// Unavailable is empty.
 	LowerBound bool
@@ -187,8 +189,10 @@ func (s Summary) Totals() string {
 }
 
 // Lines renders the summary for people (stderr, `ior collapsed`): a headline
-// naming the rates, then one line per sampled syscall that was invoked. Nil
-// when nothing was sampled.
+// naming the rates, then one line per sampled syscall that was invoked. The
+// headline of a lower bound says that events may have been lost, not that they
+// were, and names no cause: LowerBound is also set when no loss is known, and
+// the summary does not store what set it. Nil when nothing was sampled.
 func (s Summary) Lines() []string {
 	if !s.Active() {
 		return nil
@@ -201,8 +205,8 @@ func (s Summary) Lines() []string {
 	headline := fmt.Sprintf("sampled syscalls (%s): rows are a sample; the counts below are exact kernel totals", rates)
 	calls := "%d calls"
 	if s.LowerBound {
-		headline = fmt.Sprintf("sampled syscalls (%s): rows are a sample and some events were lost (ring buffer drops or records discarded at stop); "+
-			"the counts below are lower bounds, the true totals are higher", rates)
+		headline = fmt.Sprintf("sampled syscalls (%s): rows are a sample; events may have been lost, "+
+			"so the counts below are lower bounds and the true totals may be higher", rates)
 		calls = "at least %d calls"
 	}
 	lines := []string{headline}

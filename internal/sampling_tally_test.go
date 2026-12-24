@@ -316,6 +316,9 @@ func TestSamplingTotalsAreALowerBoundUnderRingbufDrops(t *testing.T) {
 		// is then in neither count (task 723): "at least" holds either way.
 		{"the kernel skipped probe runs", func(el *eventLoop) { el.numSkippedRuns.Store(3) }},
 		{"the skipped runs could not be read", func(el *eventLoop) { el.skippedRunReadFailed.Store(true) }},
+		// The skip counter is host-wide, so under -pid the skipped run may
+		// have been any other task's and the totals exact.
+		{"the kernel skipped a run under -pid", func(el *eventLoop) { el.cfg.pidFilter = 42; el.numSkippedRuns.Store(1) }},
 	}
 	for _, tc := range tests {
 		t.Run(tc.name, func(t *testing.T) {
@@ -327,23 +330,34 @@ func TestSamplingTotalsAreALowerBoundUnderRingbufDrops(t *testing.T) {
 			finalDrain(el)
 			tc.drops(el)
 
-			got := el.samplingResult()
-			if !got.TotalsKnown() || !got.LowerBound {
-				t.Fatalf("result = %+v, want known totals marked as a lower bound", got)
-			}
-			if !strings.Contains(got.Totals(), `"lower_bound":true`) || !strings.Contains(got.Totals(), `"total":100`) {
-				t.Fatalf("Totals() = %s, want the numbers kept and lower_bound set", got.Totals())
-			}
-			lines := el.samplingStatLines()
-			for _, want := range []string{"lower bounds", "read: at least 100 calls", "kernel-counted only: at least 100"} {
-				if !strings.Contains(lines, want) {
-					t.Fatalf("stat lines = %q, want %q", lines, want)
-				}
-			}
-			if strings.Contains(lines, "exact kernel totals") {
-				t.Fatalf("stat lines = %q claim exactness although events were lost", lines)
-			}
+			requireLowerBoundReport(t, el)
 		})
+	}
+}
+
+// requireLowerBoundReport checks that the totals of el (10 traced reads and 90
+// counted only) are kept and labelled a lower bound, in the summary and in the
+// statistics. The statistics must claim neither exactness nor a loss: no cause
+// of a lower bound proves that a sampled invocation is missing (task nj5).
+func requireLowerBoundReport(t *testing.T, el *eventLoop) {
+	t.Helper()
+	got := el.samplingResult()
+	if !got.TotalsKnown() || !got.LowerBound {
+		t.Fatalf("result = %+v, want known totals marked as a lower bound", got)
+	}
+	if !strings.Contains(got.Totals(), `"lower_bound":true`) || !strings.Contains(got.Totals(), `"total":100`) {
+		t.Fatalf("Totals() = %s, want the numbers kept and lower_bound set", got.Totals())
+	}
+	lines := el.samplingStatLines()
+	for _, want := range []string{"lower bounds", "read: at least 100 calls", "kernel-counted only: at least 100"} {
+		if !strings.Contains(lines, want) {
+			t.Fatalf("stat lines = %q, want %q", lines, want)
+		}
+	}
+	for _, claim := range []string{"exact kernel totals", "events were lost", "totals are higher"} {
+		if strings.Contains(lines, claim) {
+			t.Fatalf("stat lines = %q claim %q, which is not known", lines, claim)
+		}
 	}
 }
 

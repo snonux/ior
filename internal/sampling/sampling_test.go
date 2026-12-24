@@ -187,6 +187,27 @@ func TestLowerBoundIsLabelledEverywhere(t *testing.T) {
 	}
 }
 
+// A lower bound does not prove a loss: an unreadable drop counter, or a skipped
+// probe run that may have been an untraced task's, sets it too, and the counts
+// may be exact then. The headline must leave that open and name no cause, since
+// the summary does not store one. Exact counts are the control: no hedging.
+func TestLowerBoundHeadlineDoesNotClaimALoss(t *testing.T) {
+	headline := sampled().AtLeast().Lines()[0]
+	for _, claim := range []string{"were lost", "totals are higher", "ring buffer", "discarded"} {
+		if strings.Contains(headline, claim) {
+			t.Errorf("headline = %q claims %q, but the counts may be exact", headline, claim)
+		}
+	}
+	for _, want := range []string{"may have been lost", "lower bounds", "may be higher"} {
+		if !strings.Contains(headline, want) {
+			t.Errorf("headline = %q, want %q", headline, want)
+		}
+	}
+	if exact := sampled().Lines()[0]; !strings.Contains(exact, "exact kernel totals") || strings.Contains(exact, "may ") {
+		t.Errorf("headline of exact counts = %q, want them called exact without a hedge", exact)
+	}
+}
+
 // Exact totals carry no lower_bound key at all, so the documented shape of the
 // common case does not change.
 func TestExactTotalsHaveNoLowerBoundKey(t *testing.T) {
